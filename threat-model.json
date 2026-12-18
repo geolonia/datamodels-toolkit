@@ -1,8 +1,8 @@
 {
   "spec_version": 1,
   "repository": "https://github.com/geolonia/datamodels-toolkit",
-  "commit": "1ab24cdc59ffcb458fd0f96105a79ed6377d1ad3",
-  "date": "2026-11-26",
+  "commit": "b4705a4bdec53b601b828c84347cb7dbaf2b0c24",
+  "date": "2026-12-18",
   "scope_subpath": null,
   "description": "datamodels-toolkit is a command line and a GitHub Action for data models in the style of datamodels.jp. People use it to turn a CSV list into NGSI-LD entities, to start and maintain a *node* (a site of their own that publishes JSON Schemas, JSON-LD @context files and vocabularies at fixed URLs), to find models on other nodes, and to export a model for other tools (a CSV template, a Table Schema, a JSON Schema for AI output, a PostgreSQL table, and, for a node that turns it on, a GeonicDB Custom Data Model body). It runs on the user's machine or in the user's GitHub Actions job, with the user's rights. It has no server, stores nothing of its own and holds no credential except the job token the Action is given, which it passes only to the fetch of a pull request's base branch and to GitHub's Pages actions.",
   "confidence": {
