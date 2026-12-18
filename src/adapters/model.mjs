@@ -23,7 +23,7 @@ export function linksOf(subject, model, { urls }) {
 /** The file of an adapter for an entity model: /adapters/<name>/<subject>/<Type>.<ext>, as on datamodels.jp. */
 export const adapterUrl = (name, ext) => (subject, model, { urls }) => (model.kind === 'entity' ? `${urls.baseUrl}/adapters/${name}/${subject.name}/${model.type}.${ext}` : null);
 
-/** snake_case of a camelCase name: hazardTypes → hazard_types, EvacuationSite → evacuation_site. */
+/** snake_case of a camelCase name: hazardTypes → hazard_types, DesignatedEmergencyEvacuationSite → designated_emergency_evacuation_site. */
 export const snake = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2').replace(/[^A-Za-z0-9_]/g, '_').toLowerCase();
 
 /** A text in `lang`, else in the first language that has one, else in any. */

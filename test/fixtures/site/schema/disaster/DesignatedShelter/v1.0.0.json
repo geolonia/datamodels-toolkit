@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://datamodels.jp/schema/disaster/DesignatedShelter/v1.0.0.json",
   "title": "DesignatedShelter",
-  "description": "One designated shelter (指定避難所, Basic Act on Disaster Management Art. 49-7), the master record of a place where evacuees stay: as municipalities register it and GSI publishes it. Its operation during a disaster (opening status, evacuee counts) is EvacuationShelter, which links here with shelter",
+  "description": "One designated shelter (指定避難所, Basic Act on Disaster Management Art. 49-7), the master record of a place where evacuees stay: as municipalities register it and GSI publishes it. Its operation during a disaster (opening status, evacuee counts) is ShelterOperation, which links here with shelter",
   "x-version": "1.0.0",
   "x-license-url": "https://datamodels.jp/LICENSE-CONTENT",
   "x-model-tags": "disaster-response, Japan",
@@ -63,7 +63,7 @@
     "nationalShelterId": {
       "type": "string",
       "pattern": "^E[0-9]{10}1[12][1-9A-Za-z]$",
-      "description": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's data). Only type codes 11 (general designated shelter) and 12 (welfare shelter) are valid on this model. Its structure and source are described once, in EvacuationShelter's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalShelterId is not given",
+      "description": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's data). Only type codes 11 (general designated shelter) and 12 (welfare shelter) are valid on this model. Its structure and source are described once, in ShelterOperation's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalShelterId is not given",
       "x-ngsi": {
         "type": "Property"
       },
@@ -141,10 +141,10 @@
     "site": {
       "type": "string",
       "format": "uri",
-      "description": "The designated emergency evacuation site (EvacuationSite) at the same place",
+      "description": "The designated emergency evacuation site (DesignatedEmergencyEvacuationSite) at the same place",
       "x-ngsi": {
         "type": "Relationship",
-        "target": "https://datamodels.jp/ns/disaster/EvacuationSite"
+        "target": "https://datamodels.jp/ns/disaster/DesignatedEmergencyEvacuationSite"
       },
       "x-iri": "https://datamodels.jp/ns/disaster/site"
     },

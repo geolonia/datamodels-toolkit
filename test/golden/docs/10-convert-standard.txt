@@ -1,16 +1,16 @@
 # https://datamodels.jp/en/toolkit/convert
-$ datamodels convert disaster/EvacuationSite jichitai-opendata-site 092011_evacuation_space.csv --out sites.json
+$ datamodels convert disaster/DesignatedEmergencyEvacuationSite jichitai-opendata-site 092011_evacuation_space.csv --out sites.json
 exit: 1
 --- stdout
 
 --- stderr
-092011_evacuation_space.csv: utf-8, 3 row(s), 2 valid EvacuationSite, 1 invalid
+092011_evacuation_space.csv: utf-8, 3 row(s), 2 valid DesignatedEmergencyEvacuationSite, 1 invalid
   line 4: coordinates: 経度, 緯度: not all numbers (139.9, 北緯36度)
 --- added sites.json
 [
   {
-    "id": "urn:ngsi-ld:EvacuationSite:092011-1",
-    "type": "EvacuationSite",
+    "id": "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1",
+    "type": "DesignatedEmergencyEvacuationSite",
     "externalSiteId": "1",
     "localGovernmentCode": "092011",
     "name": "中央小学校",
@@ -46,8 +46,8 @@ exit: 1
     ]
   },
   {
-    "id": "urn:ngsi-ld:EvacuationSite:092011-2",
-    "type": "EvacuationSite",
+    "id": "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-2",
+    "type": "DesignatedEmergencyEvacuationSite",
     "externalSiteId": "2",
     "localGovernmentCode": "092011",
     "name": "東小学校",

@@ -1,5 +1,5 @@
 # https://datamodels.jp/en/toolkit/convert#your-own-list
-$ datamodels convert disaster/EvacuationSite my-list.yaml my-list.csv --check
+$ datamodels convert disaster/DesignatedEmergencyEvacuationSite my-list.yaml my-list.csv --check
 exit: 0
 --- stdout
 

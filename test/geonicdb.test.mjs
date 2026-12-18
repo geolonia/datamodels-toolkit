@@ -185,9 +185,9 @@ test('export --to geonicdb: from this node, and from another node\'s catalog.jso
     const u = new URL(url);
     try { const text = await readFile(join(site, u.pathname), 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(text) }; } catch { return { ok: false, status: 404 }; }
   };
-  const remote = await exportModel('disaster/EvacuationSite', ['geonicdb'], { index: `${DJ}/catalog.json`, fetch: siteFetch });
+  const remote = await exportModel('disaster/DesignatedEmergencyEvacuationSite', ['geonicdb'], { index: `${DJ}/catalog.json`, fetch: siteFetch });
   const b = JSON.parse(remote.files[0].content);
-  assert.equal(b.type, 'EvacuationSite');
+  assert.equal(b.type, 'DesignatedEmergencyEvacuationSite');
   assert.match(b.contextUrl, /^https:\/\/datamodels\.jp\/context\/disaster\/v\d+\.jsonld$/);
 });
 
@@ -388,7 +388,7 @@ test('a duration pattern is sent in list items and next to other rules', () => {
 
 test('extension attributes pass through in GeonicDB\'s form, objectType and list rules included', () => {
   const propertyDetails = {
-    site: { ngsiType: 'Relationship', valueType: 'uri', objectType: `${DJ}/ns/disaster/EvacuationSite` },
+    site: { ngsiType: 'Relationship', valueType: 'uri', objectType: `${DJ}/ns/disaster/DesignatedEmergencyEvacuationSite` },
     codes: { ngsiType: 'Property', valueType: 'array', validation: { items: { enum: ['a', 'b'] }, minItems: 1, uniqueItems: true } },
   };
   const d = body('Task', { extend: { propertyDetails } }).propertyDetails;
@@ -410,8 +410,8 @@ test('export --to geonicdb reads the contexts a remote context imports only unde
     if (u.pathname.startsWith('/context/common/')) return { ok: true, status: 200, json: async () => ({ '@context': { common: `${DJ}/ns/common/` } }) };
     try { const text = await readFile(join(site, u.pathname), 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(text) }; } catch { return { ok: false, status: 404 }; }
   };
-  const remote = await exportModel('disaster/EvacuationSite', ['geonicdb'], { index: `${DJ}/catalog.json`, fetch: siteFetch });
-  assert.equal(JSON.parse(remote.files[0].content).type, 'EvacuationSite', 'the body is still written');
+  const remote = await exportModel('disaster/DesignatedEmergencyEvacuationSite', ['geonicdb'], { index: `${DJ}/catalog.json`, fetch: siteFetch });
+  assert.equal(JSON.parse(remote.files[0].content).type, 'DesignatedEmergencyEvacuationSite', 'the body is still written');
   assert.ok(read.some((u) => u.startsWith(`${DJ}/context/disaster/`)), 'the model\'s own context is read');
   assert.ok(read.some((u) => u.startsWith(`${DJ}/context/common/`)), 'an import under context/ is read');
   assert.equal(read.includes(outside), false, 'an import on another site is not read');
@@ -431,8 +431,8 @@ test('export --to geonicdb follows no redirect out of the catalog\'s context/ (#
     if (u.pathname.startsWith('/context/common/')) return { ok: false, status: 302, headers: { get: (h) => (h.toLowerCase() === 'location' ? away : null) } };
     try { const text = await readFile(join(site, u.pathname), 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(text) }; } catch { return { ok: false, status: 404 }; }
   };
-  const remote = await exportModel('disaster/EvacuationSite', ['geonicdb'], { index: `${DJ}/catalog.json`, fetch: siteFetch });
-  assert.equal(JSON.parse(remote.files[0].content).type, 'EvacuationSite');
+  const remote = await exportModel('disaster/DesignatedEmergencyEvacuationSite', ['geonicdb'], { index: `${DJ}/catalog.json`, fetch: siteFetch });
+  assert.equal(JSON.parse(remote.files[0].content).type, 'DesignatedEmergencyEvacuationSite');
   assert.ok(read.some((u) => u.startsWith(`${DJ}/context/common/`)), 'the import under context/ is asked for');
   assert.equal(read.includes(away), false, 'its redirect to another site is not followed');
 });

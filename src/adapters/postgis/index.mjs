@@ -79,7 +79,7 @@ const uniqueItemsFunction = `CREATE OR REPLACE FUNCTION ${UNIQUE_ITEMS}(anyarray
 /** Why a model has no table. */
 export class NoTable extends Error {}
 
-/** The table's name: the type in snake_case (EvacuationSite → evacuation_site). */
+/** The table's name: the type in snake_case (DesignatedEmergencyEvacuationSite → designated_emergency_evacuation_site). */
 export const tableName = (model) => snake(model.type);
 
 /** The SQL of an entity model: CREATE TABLE, its index and comments. */

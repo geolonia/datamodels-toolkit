@@ -9,8 +9,8 @@ standard:
     ja: "内閣府ホームページ利用規約による公共データ利用規約（第1.0版）（PDL1.0、CC BY 4.0 と互換）"
     en: "Public Data License (Version 1.0) (PDL1.0) under the Cabinet Office website terms of use (内閣府ホームページ利用規約), compatible with CC BY 4.0"
   note:
-    ja: "EEI の説明と「基本」「特定」の区分は EvacuationSite の対応表を参照。避難所の属性は、平時に整備するもの（このモデル）と災害時に取得するもの（EvacuationShelter）に分かれる。基本共有データ属性はすべて本モデルにある。特定データ属性のうち、施設の設備と構造（耐震状態、非常用電源、給水設備、トイレなど 40 項目ほど）、標高、施設電話番号、支援想定地域、想定避難者数（通常時・最大時）、施設種別、管理担当連絡先、管理主体、指定福祉避難所との重複、公示日、算定基準、施設面積は本モデルに無い。"
-    en: "For what EEI is and its 基本 (basic) and 特定 (specific) classes, see the EvacuationSite table. EEI splits a shelter's attributes into those kept in normal times (this model) and those collected during a disaster (EvacuationShelter). Every basic attribute has a field here. Specific attributes with no field: the facility's equipment and structure (about 40: seismic status, emergency power, water supply, toilets and more), 標高, 施設電話番号, 支援想定地域, 想定避難者数 (normal and maximum), 施設種別, 管理担当連絡先, 管理主体, 指定福祉避難所との重複, 公示日, 算定基準 and 施設面積."
+    ja: "EEI の説明と「基本」「特定」の区分は DesignatedEmergencyEvacuationSite の対応表を参照。避難所の属性は、平時に整備するもの（このモデル）と災害時に取得するもの（ShelterOperation）に分かれる。基本共有データ属性はすべて本モデルにある。特定データ属性のうち、施設の設備と構造（耐震状態、非常用電源、給水設備、トイレなど 40 項目ほど）、標高、施設電話番号、支援想定地域、想定避難者数（通常時・最大時）、施設種別、管理担当連絡先、管理主体、指定福祉避難所との重複、公示日、算定基準、施設面積は本モデルに無い。"
+    en: "For what EEI is and its 基本 (basic) and 特定 (specific) classes, see the DesignatedEmergencyEvacuationSite table. EEI splits a shelter's attributes into those kept in normal times (this model) and those collected during a disaster (ShelterOperation). Every basic attribute has a field here. Specific attributes with no field: the facility's equipment and structure (about 40: seismic status, emergency power, water supply, toilets and more), 標高, 施設電話番号, 支援想定地域, 想定避難者数 (normal and maximum), 施設種別, 管理担当連絡先, 管理主体, 指定福祉避難所との重複, 公示日, 算定基準 and 施設面積."
 fields:
   nationalShelterId: { to: 全国共通避難所・避難場所ID（基本） }
   localGovernmentCode: { to: 地方公共団体コード（基本） }

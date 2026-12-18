@@ -21,7 +21,7 @@ const SITE_DIR = join(import.meta.dirname, 'fixtures', 'site');
 const datamodels = (...args) => run(process.execPath, [BIN, ...args]).then((r) => ({ code: 0, ...r }), (e) => ({ code: e.code, stdout: e.stdout, stderr: e.stderr }));
 const dir = await mkdtemp(join(tmpdir(), 'datamodels-mapping-'));
 const reader = siteReader(SITE_DIR);
-const site = await loadTarget(reader, 'disaster/EvacuationSite', 'jichitai-opendata-site');
+const site = await loadTarget(reader, 'disaster/DesignatedEmergencyEvacuationSite', 'jichitai-opendata-site');
 const lastLine = (text) => text.trim().split('\n').at(-1);
 
 // A list of a municipality's own making: its own column names, the address in one column.
@@ -31,7 +31,7 @@ const ROW1 = '1,92011,中央小学校,栃木県宇都宮市中央本町1-29,36.5
 const ROW2 = '2,92011,東小学校,栃木県宇都宮市東1-1,36.56,139.89,500';
 const OWN_MAPPING = `# My list
 convert:
-  id: "urn:ngsi-ld:EvacuationSite:{localGovernmentCode}-{externalSiteId}"
+  id: "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{localGovernmentCode}-{externalSiteId}"
 fields:
   externalSiteId: { column: 番号 }
   localGovernmentCode: { column: 団体コード, transform: code6 }
@@ -60,39 +60,39 @@ test('a mapping argument with a path or a .yaml ending is a file; a via ending i
 
 test('convert reads a mapping file of your own; its via names a catalog mapping or a file next to it', async () => {
   const { csv, yaml } = await listWith('own', OWN_MAPPING);
-  const r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--site', SITE_DIR);
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--site', SITE_DIR);
   assert.equal(r.code, 0, r.stderr);
   const [a, b] = JSON.parse(r.stdout);
   assert.deepEqual(a, {
-    id: 'urn:ngsi-ld:EvacuationSite:092011-1', type: 'EvacuationSite', externalSiteId: '1', localGovernmentCode: '092011', name: '中央小学校',
+    id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1', type: 'DesignatedEmergencyEvacuationSite', externalSiteId: '1', localGovernmentCode: '092011', name: '中央小学校',
     address: { addressCountry: 'JP', addressText: '栃木県宇都宮市中央本町1-29' }, location: { type: 'Point', coordinates: [139.8847723, 36.55925966] }, maxCapacity: 1200,
   });
   assert.ok(site.validate(b), site.errorsText(site.validate.errors));
-  assert.match(r.stderr, /2 row\(s\), 2 valid EvacuationSite, 0 invalid/);
+  assert.match(r.stderr, /2 row\(s\), 2 valid DesignatedEmergencyEvacuationSite, 0 invalid/);
 });
 
 test('a mapping file of your own that cannot be applied, or is not finished, stops convert', async () => {
   // An unknown transform: before any row, as for a catalog mapping.
   let { csv, yaml } = await listWith('bad-transform', OWN_MAPPING.replace('transform: integer', 'transform: int'));
-  let r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--site', SITE_DIR);
+  let r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /the mapping cannot be applied:\n {2}maxCapacity: unknown transform "int" \(known: /);
   assert.equal(r.stdout, '');
   // An attribute the model does not have, and a TODO that datamodels mapping wrote.
   ({ csv, yaml } = await listWith('unfinished', `${OWN_MAPPING}  nmae: { column: 施設名 }\n  telephone: {}  # TODO: which column?\n`));
-  r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--site', SITE_DIR);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--site', SITE_DIR);
   assert.equal(r.code, 1);
-  assert.match(r.stderr, /the mapping is not finished:\n {2}nmae: not an attribute of EvacuationSite\n {2}\S+my-list\.yaml line 12: a TODO is left: telephone: \{\} {2}# TODO: which column\?/);
+  assert.match(r.stderr, /the mapping is not finished:\n {2}nmae: not an attribute of DesignatedEmergencyEvacuationSite\n {2}\S+my-list\.yaml line 12: a TODO is left: telephone: \{\} {2}# TODO: which column\?/);
   assert.equal(r.stdout, '');
   // A via file or the mapping file that is not there, or a file that is not YAML.
   ({ csv, yaml } = await listWith('no-via', OWN_MAPPING.replace('parts/address.yaml', 'parts/nothing.yaml')));
-  r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--site', SITE_DIR);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /parts\/nothing\.yaml: ENOENT/);
-  r = await datamodels('convert', 'disaster/EvacuationSite', join(dir, 'none.yaml'), csv, '--site', SITE_DIR);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', join(dir, 'none.yaml'), csv, '--site', SITE_DIR);
   assert.match(r.stderr, /none\.yaml: ENOENT/);
   ({ csv, yaml } = await listWith('not-yaml', 'fields: { a: [\n'));
-  r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--site', SITE_DIR);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /my-list\.yaml: not valid YAML: /);
 });
@@ -100,7 +100,7 @@ test('a mapping file of your own that cannot be applied, or is not finished, sto
 test('vias between files of your own: each file is read once, and a cycle is reported', async () => {
   const { csv, yaml } = await listWith('cycle', `${OWN_MAPPING}  description: {}  # TODO: which column?\n`);
   await writeFile(join(dir, 'cycle', 'parts', 'address.yaml'), 'fields:\n  addressText: { column: 住所 }\n  machiaza: { via: ../my-list.yaml }\n');
-  const r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.equal(r.stderr.match(/a TODO is left/g).length, 1, r.stderr);
   assert.match(r.stderr, /line 2: address: via cycle \/\S+\/cycle\/parts\/address\.yaml → \/\S+\/cycle\/my-list\.yaml → /);
@@ -109,15 +109,15 @@ test('vias between files of your own: each file is read once, and a cycle is rep
 test('--check converts the first rows, writes nothing and ends with a summary line', async () => {
   const many = Array.from({ length: 25 }, (_, i) => `${i + 1},92011,学校${i + 1},栃木県宇都宮市,36.5,139.8,100`);
   const { csv, yaml } = await listWith('check', OWN_MAPPING, own(many));
-  let r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
+  let r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
   assert.equal(r.code, 0, r.stderr);
   assert.equal(r.stdout, '');
   assert.match(r.stderr, /^\S+list\.csv: utf-8, checked 20 of 25 row\(s\) with /);
   assert.equal(lastLine(r.stderr), '20 of 20 rows valid');
-  r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--check', '--rows', '3', '--site', SITE_DIR);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--check', '--rows', '3', '--site', SITE_DIR);
   assert.equal(lastLine(r.stderr), '3 of 3 rows valid');
   // A catalog mapping can be checked too.
-  r = await datamodels('convert', 'disaster/EvacuationSite', 'jichitai-opendata-site', csv, '--check', '--site', SITE_DIR);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'jichitai-opendata-site', csv, '--check', '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /not in the file, so left empty: ID, 全国地方公共団体コード, 名称/);
   assert.match(r.stderr, /required, but no row gets a value: name; localGovernmentCode; one of externalSiteId, nationalShelterId/);
@@ -127,27 +127,27 @@ test('--check converts the first rows, writes nothing and ends with a summary li
 test('--check reports a column the file lacks, invalid rows with their first errors, duplicate ids, ids in exponent form and TODOs', async () => {
   const rows = [ROW1, '1,92011,中央小学校（別館）,栃木県宇都宮市,36.5,139.8,10', '1.31E+11,92011,東小学校,栃木県宇都宮市,36.5,139.8,10', '4,92011,西小学校,栃木県宇都宮市,北緯36度,139.8,10'];
   const { csv, yaml } = await listWith('check-bad', `${OWN_MAPPING}  telephone: { column: 電話 }\n  url: {}  # TODO: which column?\n`, own(rows));
-  const r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /mapping: \S+my-list\.yaml line 12: a TODO is left: url: \{\}/);
   assert.match(r.stderr, /not in the file, so left empty: 電話/);
-  assert.match(r.stderr, /line 2: id: urn:ngsi-ld:EvacuationSite:092011-1 is not unique \(also line 3\)/);
-  assert.match(r.stderr, /line 3: id: urn:ngsi-ld:EvacuationSite:092011-1 is not unique \(also line 2\)/);
+  assert.match(r.stderr, /line 2: id: urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1 is not unique \(also line 3\)/);
+  assert.match(r.stderr, /line 3: id: urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1 is not unique \(also line 2\)/);
   assert.match(r.stderr, /line 4: id: externalSiteId is 1\.31E\+11, a number in exponent form/);
   assert.match(r.stderr, /line 5: location: 緯度: 北緯36度 is not a number|line 5: .*not all numbers/);
   // The TODO and the column 電話: a column the file lacks is most often a typo in a file of your own.
   assert.equal(lastLine(r.stderr), '0 of 4 rows valid; 2 problem(s) in the mapping');
   // convert itself reports duplicate and rounded ids as invalid rows (#56); the rest is written.
   const { csv: c2, yaml: y2 } = await listWith('dup', OWN_MAPPING, own([ROW1, ROW1.replace('中央小学校', '別館'), ROW2.replace(/^2/, '1.31E+11')]));
-  const all = await datamodels('convert', 'disaster/EvacuationSite', y2, c2, '--site', SITE_DIR);
+  const all = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', y2, c2, '--site', SITE_DIR);
   assert.equal(all.code, 1);
   assert.deepEqual(JSON.parse(all.stdout), []);
-  assert.match(all.stderr, /3 row\(s\), 0 valid EvacuationSite, 3 invalid/);
+  assert.match(all.stderr, /3 row\(s\), 0 valid DesignatedEmergencyEvacuationSite, 3 invalid/);
 });
 
 test('--check shows the first three schema errors of a row', async () => {
-  const { csv, yaml } = await listWith('schema', `convert:\n  id: "urn:ngsi-ld:EvacuationSite:{externalSiteId}"\nfields:\n  externalSiteId: { column: 番号 }\n  localGovernmentCode: { column: 団体コード }\n  name: { column: 施設名 }\n`, own(['1,abc,x,y,1,1,1']));
-  const r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
+  const { csv, yaml } = await listWith('schema', `convert:\n  id: "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{externalSiteId}"\nfields:\n  externalSiteId: { column: 番号 }\n  localGovernmentCode: { column: 団体コード }\n  name: { column: 施設名 }\n`, own(['1,abc,x,y,1,1,1']));
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /line 2: data\/localGovernmentCode must match pattern/);
   assert.equal(lastLine(r.stderr), '0 of 1 rows valid');
@@ -162,7 +162,7 @@ test('--check and --rows: usage errors', async () => {
     [['--check', '--rows', '0'], /^--rows needs a whole number above 0/],
     [['--check', '--rows', 'many'], /^--rows needs a whole number above 0/],
   ]) {
-    const r = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, ...args, '--site', SITE_DIR);
+    const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, ...args, '--site', SITE_DIR);
     assert.equal(r.code, 2, args.join(' '));
     assert.match(r.stderr, message, args.join(' '));
   }
@@ -172,7 +172,7 @@ test('mapping writes a first mapping: the columns that fit, transforms by type, 
   const csv = join(dir, 'en.csv');
   await writeFile(csv, 'site_id,Name,name_kana,Postal Code,lat,lng,maxcapacity,designated_shelter,local_government_code,notes\nA1,Central School,チュウオウ,320-0000,36.55,139.88,1200,1,92011,\n');
   const out = join(dir, 'en.yaml');
-  const r = await datamodels('mapping', 'disaster/EvacuationSite', csv, '--out', out, '--site', SITE_DIR);
+  const r = await datamodels('mapping', 'disaster/DesignatedEmergencyEvacuationSite', csv, '--out', out, '--site', SITE_DIR);
   assert.equal(r.code, 0, r.stderr);
   assert.equal(r.stdout, '');
   assert.match(r.stderr, /6 of 31 attributes and fields have a column; 26 TODO\(s\)/);
@@ -189,7 +189,7 @@ test('mapping writes a first mapping: the columns that fit, transforms by type, 
   assert.deepEqual(m.fields.alsoDesignatedShelter, { transform: 'flag' });
   assert.deepEqual(m.fields.targetAreas, { transform: 'split' });
   assert.match(text, /^ {2}alsoDesignatedShelter: \{ transform: flag \} {2}# TODO: which column\?; true when the site is also a designated shelter$/m);
-  assert.equal(m.convert.id, 'urn:ngsi-ld:EvacuationSite:{TODO}');
+  assert.equal(m.convert.id, 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{TODO}');
   assert.match(text, /# TODO: which attributes tell the rows apart\?/);
   // Required attributes first, then the group of which one is needed, then the rest.
   const keys = Object.keys(m.fields);
@@ -197,29 +197,29 @@ test('mapping writes a first mapping: the columns that fit, transforms by type, 
   assert.match(text, /# Required: every entity needs these\.\n {2}name:/);
   assert.match(text, /# At least one of externalSiteId, nationalShelterId is required\./);
   assert.match(text, /# Columns of the CSV that no row above reads \(they stay out of the entities\):\n# {3}site_id\n# {3}designated_shelter\n# {3}notes\n$/);
-  assert.match(text, new RegExp(`# {3}datamodels convert disaster/EvacuationSite ${out.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} ${csv.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} --check`));
+  assert.match(text, new RegExp(`# {3}datamodels convert disaster/DesignatedEmergencyEvacuationSite ${out.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} ${csv.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} --check`));
 
   // An existing file is never overwritten.
-  const again = await datamodels('mapping', 'disaster/EvacuationSite', csv, '--out', out, '--site', SITE_DIR);
+  const again = await datamodels('mapping', 'disaster/DesignatedEmergencyEvacuationSite', csv, '--out', out, '--site', SITE_DIR);
   assert.equal(again.code, 1);
   assert.match(again.stderr, /en\.yaml: the file exists, not overwritten/);
   assert.equal(await readFile(out, 'utf8'), text);
 
   // Not finished: convert refuses it, and --check says why.
-  let c = await datamodels('convert', 'disaster/EvacuationSite', out, csv, '--site', SITE_DIR);
+  let c = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', out, csv, '--site', SITE_DIR);
   assert.equal(c.code, 1);
   assert.match(c.stderr, /the mapping is not finished:\n {2}\S+en\.yaml line \d+: a TODO is left: /);
   // With the TODOs filled (the id) or deleted (the rest), it converts.
   const done = text.replace(/^ {2}# TODO: which attributes.*\n/m, '').replace('{TODO}', '{localGovernmentCode}-{externalSiteId}').replace(/^ {2}externalSiteId: \{\}.*$/m, '  externalSiteId: { column: "site_id" }').split('\n').filter((l) => !/# TODO:/.test(l)).join('\n');
   await writeFile(join(dir, 'en-done.yaml'), done);
-  c = await datamodels('convert', 'disaster/EvacuationSite', join(dir, 'en-done.yaml'), csv, '--check', '--site', SITE_DIR);
+  c = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', join(dir, 'en-done.yaml'), csv, '--check', '--site', SITE_DIR);
   assert.equal(c.code, 0, c.stderr);
   assert.equal(lastLine(c.stderr), '1 of 1 rows valid');
-  c = await datamodels('convert', 'disaster/EvacuationSite', join(dir, 'en-done.yaml'), csv, '--site', SITE_DIR);
+  c = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', join(dir, 'en-done.yaml'), csv, '--site', SITE_DIR);
   assert.equal(c.code, 0, c.stderr);
   const [e] = JSON.parse(c.stdout);
   assert.deepEqual(e.address, { postalCode: '320-0000' });
-  assert.equal(e.id, 'urn:ngsi-ld:EvacuationSite:092011-A1');
+  assert.equal(e.id, 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-A1');
 });
 
 test('mapping reads Shift_JIS, writes Japanese comments, and takes column names from the catalog mappings', async () => {
@@ -227,7 +227,7 @@ test('mapping reads Shift_JIS, writes Japanese comments, and takes column names 
   const sjis = Buffer.from('96bc8fcc2c88dc93782c8c6f93782c94d48d860a9286899b8fac8a778d5a2c33362e35353932353936362c3133392e383834373732332c310a', 'hex');
   const csv = join(dir, 'sjis.csv');
   await writeFile(csv, sjis);
-  const r = await datamodels('mapping', 'disaster/EvacuationSite', csv, '--site', SITE_DIR);
+  const r = await datamodels('mapping', 'disaster/DesignatedEmergencyEvacuationSite', csv, '--site', SITE_DIR);
   assert.equal(r.code, 0, r.stderr);
   assert.match(r.stderr, /sjis\.csv: shift_jis, 4 column\(s\)/);
   const m = YAML.parse(r.stdout);
@@ -238,8 +238,8 @@ test('mapping reads Shift_JIS, writes Japanese comments, and takes column names 
   assert.match(r.stdout, /どの行も読まない CSV の列（エンティティには入りません）：\n# {3}番号\n$/);
   // And convert --check reads the same file.
   const yaml = join(dir, 'sjis.yaml');
-  await writeFile(yaml, 'convert:\n  id: "urn:ngsi-ld:EvacuationSite:{localGovernmentCode}-{externalSiteId}"\nfields:\n  name: { column: 名称 }\n  externalSiteId: { column: 番号 }\n  localGovernmentCode: { value: "092011" }\n  location: { column: [経度, 緯度], transform: geometry }\n');
-  const c = await datamodels('convert', 'disaster/EvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
+  await writeFile(yaml, 'convert:\n  id: "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{localGovernmentCode}-{externalSiteId}"\nfields:\n  name: { column: 名称 }\n  externalSiteId: { column: 番号 }\n  localGovernmentCode: { value: "092011" }\n  location: { column: [経度, 緯度], transform: geometry }\n');
+  const c = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', yaml, csv, '--check', '--site', SITE_DIR);
   assert.equal(c.code, 0, c.stderr);
   assert.match(c.stderr, /shift_jis, checked 1 of 1 row/);
 });
@@ -248,10 +248,10 @@ test('a list with the columns of a catalog mapping gets a hint, that mapping\'s 
   const header = mappedColumns(site.mapping, site.mappings);
   const csv = join(dir, 'sheet03.csv');
   await writeFile(csv, `${header.join(',')}\n`);
-  const r = await datamodels('mapping', 'disaster/EvacuationSite', csv, '--site', SITE_DIR);
+  const r = await datamodels('mapping', 'disaster/DesignatedEmergencyEvacuationSite', csv, '--site', SITE_DIR);
   assert.equal(r.code, 0, r.stderr);
-  assert.match(r.stderr, new RegExp(`note: the header has ${header.length} of the ${header.length} columns of the catalog's mapping jichitai-opendata-site; if the list follows that standard, try: datamodels convert disaster/EvacuationSite jichitai-opendata-site `));
-  assert.match(r.stdout, /# {3}datamodels convert disaster\/EvacuationSite jichitai-opendata-site \S+sheet03\.csv --check/);
+  assert.match(r.stderr, new RegExp(`note: the header has ${header.length} of the ${header.length} columns of the catalog's mapping jichitai-opendata-site; if the list follows that standard, try: datamodels convert disaster/DesignatedEmergencyEvacuationSite jichitai-opendata-site `));
+  assert.match(r.stdout, /# {3}datamodels convert disaster\/DesignatedEmergencyEvacuationSite jichitai-opendata-site \S+sheet03\.csv --check/);
   const m = YAML.parse(r.stdout);
   assert.equal(m.convert.id, site.mapping.convert.id);
   assert.deepEqual(m.fields['address.addressLocality'], { column: '所在地_市区町村', transform: 'municipality' });
@@ -269,10 +269,10 @@ test('mapping: an unknown model, a file that is not CSV, usage errors', async ()
   assert.match(r.stderr, /common\/JapaneseAddress is a value type/);
   const bad = join(dir, 'bad.csv');
   await writeFile(bad, 'a,b\n"x\n');
-  r = await datamodels('mapping', 'disaster/EvacuationSite', bad, '--site', SITE_DIR);
+  r = await datamodels('mapping', 'disaster/DesignatedEmergencyEvacuationSite', bad, '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /bad\.csv: line 2: a quoted field is not closed/);
-  r = await datamodels('mapping', 'disaster/EvacuationSite');
+  r = await datamodels('mapping', 'disaster/DesignatedEmergencyEvacuationSite');
   assert.equal(r.code, 2);
   assert.match(r.stderr, /^missing arguments\nusage: datamodels mapping /);
 });
@@ -294,33 +294,33 @@ test('the CSV template converts without a mapping file: export it, fill two rows
   const siteFetch = async (url) => {
     try { const text = await readFile(join(SITE_DIR, new URL(url).pathname), 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(text) }; } catch { return { ok: false, status: 404 }; }
   };
-  const exported = await exportModel('disaster/EvacuationSite', ['csv'], { index: 'https://datamodels.jp/catalog.json', fetch: siteFetch });
+  const exported = await exportModel('disaster/DesignatedEmergencyEvacuationSite', ['csv'], { index: 'https://datamodels.jp/catalog.json', fetch: siteFetch });
   const header = exported.files[0].content.trim().split(',');
   // The rules come from the same columns as the template.
-  const model = await siteModel(reader, 'disaster/EvacuationSite');
+  const model = await siteModel(reader, 'disaster/DesignatedEmergencyEvacuationSite');
   assert.deepEqual(mappedColumns(templateMapping(model.columns)).sort(), [...header].sort());
   assert.ok(targetsOf(model.columns).some((x) => x.name === 'address.postalCode'));
   const values = (o) => header.map((h) => (o[h] === undefined ? '' : /[",]/.test(o[h]) ? `"${o[h].replace(/"/g, '""')}"` : o[h])).join(',');
-  const csv = join(dir, 'EvacuationSite.csv');
+  const csv = join(dir, 'DesignatedEmergencyEvacuationSite.csv');
   await writeFile(csv, `${exported.files[0].content}${values({
-    id: 'urn:ngsi-ld:EvacuationSite:092011-1', name: '中央小学校', externalSiteId: '1', localGovernmentCode: '092011',
+    id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1', name: '中央小学校', externalSiteId: '1', localGovernmentCode: '092011',
     'address.addressCountry': 'JP', 'address.postalCode': '320-0806', 'address.addressText': '栃木県宇都宮市中央本町1-29', 'address.localGovernmentCode': '092011',
     longitude: '139.8847723', latitude: '36.55925966', elevation: '120.5', hazardTypes: 'flood;earthquake', alsoDesignatedShelter: 'true', alsoWelfareShelter: 'FALSE', maxCapacity: '1200', targetAreas: '中央一丁目;中央二丁目',
-  })}\n${values({ id: 'urn:ngsi-ld:EvacuationSite:E1310100002201', name: '番町小学校', nationalShelterId: 'E1310100002201', localGovernmentCode: '131016' })}\n`);
-  const r = await datamodels('convert', 'disaster/EvacuationSite', 'csv-template', csv, '--site', SITE_DIR);
+  })}\n${values({ id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:E1310100002201', name: '番町小学校', nationalShelterId: 'E1310100002201', localGovernmentCode: '131016' })}\n`);
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'csv-template', csv, '--site', SITE_DIR);
   assert.equal(r.code, 0, r.stderr);
   const [a, b] = JSON.parse(r.stdout);
   for (const e of [a, b]) assert.ok(site.validate(e), site.errorsText(site.validate.errors));
   assert.deepEqual(a, {
-    id: 'urn:ngsi-ld:EvacuationSite:092011-1', type: 'EvacuationSite', name: '中央小学校', externalSiteId: '1', localGovernmentCode: '092011',
+    id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1', type: 'DesignatedEmergencyEvacuationSite', name: '中央小学校', externalSiteId: '1', localGovernmentCode: '092011',
     address: { addressCountry: 'JP', postalCode: '320-0806', localGovernmentCode: '092011', addressText: '栃木県宇都宮市中央本町1-29' },
     location: { type: 'Point', coordinates: [139.8847723, 36.55925966] }, elevation: 120.5, hazardTypes: ['flood', 'earthquake'],
     alsoDesignatedShelter: true, alsoWelfareShelter: false, maxCapacity: 1200, targetAreas: ['中央一丁目', '中央二丁目'],
   });
-  assert.deepEqual(b, { id: 'urn:ngsi-ld:EvacuationSite:E1310100002201', type: 'EvacuationSite', name: '番町小学校', nationalShelterId: 'E1310100002201', localGovernmentCode: '131016' });
+  assert.deepEqual(b, { id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:E1310100002201', type: 'DesignatedEmergencyEvacuationSite', name: '番町小学校', nationalShelterId: 'E1310100002201', localGovernmentCode: '131016' });
   // A wrong value is reported as in any list.
-  await writeFile(csv, `${exported.files[0].content}${values({ id: 'urn:ngsi-ld:EvacuationSite:x', name: 'x', externalSiteId: 'x', localGovernmentCode: '092011', alsoDesignatedShelter: 'yes' })}\n`);
-  const bad = await datamodels('convert', 'disaster/EvacuationSite', 'csv-template', csv, '--check', '--site', SITE_DIR);
+  await writeFile(csv, `${exported.files[0].content}${values({ id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:x', name: 'x', externalSiteId: 'x', localGovernmentCode: '092011', alsoDesignatedShelter: 'yes' })}\n`);
+  const bad = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'csv-template', csv, '--check', '--site', SITE_DIR);
   assert.equal(bad.code, 1);
   assert.match(bad.stderr, /line 2: alsoDesignatedShelter: alsoDesignatedShelter: yes is not true or false/);
 });
@@ -337,12 +337,12 @@ test('help lists mapping and the options of --check', async () => {
 });
 
 test('the starter mapping takes a catalog id only when each value in it is mapped itself, not only a field of it', async () => {
-  const model = await siteModel(reader, 'disaster/EvacuationSite');
-  const catalog = [{ name: 'x', mapping: { convert: { id: 'urn:ngsi-ld:EvacuationSite:{address}' }, fields: { address: { via: 'v' } } }, mappings: { v: { fields: { addressLocality: { column: '市区町村' } } } } }];
-  const r = startMapping({ target: 'disaster/EvacuationSite', ...model, header: ['市区町村'], catalog, csv: 'a.csv' });
+  const model = await siteModel(reader, 'disaster/DesignatedEmergencyEvacuationSite');
+  const catalog = [{ name: 'x', mapping: { convert: { id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{address}' }, fields: { address: { via: 'v' } } }, mappings: { v: { fields: { addressLocality: { column: '市区町村' } } } } }];
+  const r = startMapping({ target: 'disaster/DesignatedEmergencyEvacuationSite', ...model, header: ['市区町村'], catalog, csv: 'a.csv' });
   assert.ok(r.chosen.has('address.addressLocality'));
   assert.equal(r.idTodo, true);
-  assert.equal(YAML.parse(r.text).convert.id, 'urn:ngsi-ld:EvacuationSite:{TODO}');
+  assert.equal(YAML.parse(r.text).convert.id, 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{TODO}');
 });
 
 test('mapping suggests yesno for a boolean column of 有 and 無, and weekdays and time for the fields of the opening hours (#54)', async () => {
@@ -382,8 +382,8 @@ test('mapping asks what 0:00–0:00 means when the model has opening hours (conv
   assert.equal(YAML.parse(b.text.replace(todo, '  allDay: closed')).convert.allDay, 'closed');
   // In Japanese for a Japanese header; a model without opening hours gets no such TODO.
   assert.match(startMapping({ target: 'facility/AEDLocation', ...model, header: ['名称'], csv: 'c.csv' }).text, /^ {2}# TODO：一覧に 0:00～0:00 はありますか（openingHoursSpecification）？/m);
-  const site = await siteModel(reader, 'disaster/EvacuationSite');
-  const c = startMapping({ target: 'disaster/EvacuationSite', ...site, header: ['name'], csv: 'd.csv' });
+  const site = await siteModel(reader, 'disaster/DesignatedEmergencyEvacuationSite');
+  const c = startMapping({ target: 'disaster/DesignatedEmergencyEvacuationSite', ...site, header: ['name'], csv: 'd.csv' });
   assert.equal(c.allDayTodo, false);
   assert.doesNotMatch(c.text, /allDay/);
 });
@@ -411,9 +411,9 @@ test('a catalog rule with values and no transform stays a values lookup; for a b
 });
 
 test('a CSV header with a line break stays inside its comment in the starter mapping', async () => {
-  const model = await siteModel(reader, 'disaster/EvacuationSite');
+  const model = await siteModel(reader, 'disaster/DesignatedEmergencyEvacuationSite');
   const evil = 'note\nconvert:\n  id: "urn:x:{note}"\r\n# end';
-  const r = startMapping({ target: 'disaster/EvacuationSite', ...model, header: ['名称', evil], csv: 'a.csv' });
+  const r = startMapping({ target: 'disaster/DesignatedEmergencyEvacuationSite', ...model, header: ['名称', evil], csv: 'a.csv' });
   assert.ok(r.unused.includes(evil));
   const parsed = YAML.parse(r.text);
   // The header text is only in a comment: no convert key from it, and every line it touches starts with #.

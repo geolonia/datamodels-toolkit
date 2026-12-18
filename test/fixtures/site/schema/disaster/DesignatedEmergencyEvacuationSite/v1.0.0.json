@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://datamodels.jp/schema/disaster/EvacuationSite/v1.0.0.json",
-  "title": "EvacuationSite",
+  "$id": "https://datamodels.jp/schema/disaster/DesignatedEmergencyEvacuationSite/v1.0.0.json",
+  "title": "DesignatedEmergencyEvacuationSite",
   "description": "One designated emergency evacuation site (指定緊急避難場所, Basic Act on Disaster Management Art. 49-4): the master record a municipality publishes in its 指定緊急避難場所一覧, designated per hazard",
   "x-version": "1.0.0",
   "x-license-url": "https://datamodels.jp/LICENSE-CONTENT",
@@ -16,7 +16,7 @@
     },
     "type": {
       "type": "string",
-      "const": "EvacuationSite",
+      "const": "DesignatedEmergencyEvacuationSite",
       "description": "Entity type"
     },
     "@context": {
@@ -62,7 +62,7 @@
     },
     "externalSiteId": {
       "type": "string",
-      "description": "The site's ID in the municipality's 指定緊急避難場所一覧 (自治体標準オープンデータセット; unique within the municipality). Together with localGovernmentCode it identifies the site nationwide. Required unless nationalShelterId is given (GSI's data has no municipal ID)",
+      "description": "The site's ID in the municipality's 指定緊急避難場所一覧 (自治体標準オープンデータセット, the municipal standard open datasets; unique within the municipality). Together with localGovernmentCode it identifies the site nationwide. Required unless nationalShelterId is given (GSI's data has no municipal ID)",
       "x-ngsi": {
         "type": "Property"
       },
@@ -71,7 +71,7 @@
     "nationalShelterId": {
       "type": "string",
       "pattern": "^E[0-9]{10}20[1-9A-Za-z]$",
-      "description": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's designated emergency evacuation site data). Only type code 20 (designated emergency evacuation site) is valid on this model. Leave it out when none is assigned. Its structure and source are described once, in EvacuationShelter's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalSiteId is not given",
+      "description": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's designated emergency evacuation site data). Only type code 20 (designated emergency evacuation site) is valid on this model. Leave it out when none is assigned. Its structure and source are described once, in ShelterOperation's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalSiteId is not given",
       "x-ngsi": {
         "type": "Property"
       },

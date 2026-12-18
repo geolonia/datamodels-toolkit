@@ -781,497 +781,15 @@
       }
     },
     {
-      "type": "DesignatedShelter",
+      "type": "DesignatedEmergencyEvacuationSite",
       "kind": "entity",
-      "typeIri": "https://datamodels.jp/ns/disaster/DesignatedShelter",
+      "typeIri": "https://datamodels.jp/ns/disaster/DesignatedEmergencyEvacuationSite",
       "subject": "disaster",
       "domain": "disaster",
       "source": "minted",
       "contextUrl": "https://datamodels.jp/context/disaster/v1.0.0.jsonld",
       "contextAliasUrl": "https://datamodels.jp/context/disaster/v1.jsonld",
-      "schemaUrl": "https://datamodels.jp/schema/disaster/DesignatedShelter/v1.0.0.json",
-      "vocabularyUrl": "https://datamodels.jp/vocab/disaster/v1.0.0.jsonld",
-      "version": "1.0.0",
-      "status": "draft",
-      "title": {
-        "ja": "指定避難所",
-        "en": "Designated shelter"
-      },
-      "description": {
-        "ja": "指定避難所（災害対策基本法第 49 条の 7）1 か所のデータです。避難した人が一定期間滞在する施設の基本情報（名称、所在地など）を持ちます。市町村が登録し、国土地理院が公開しています。開設状況や避難者数は、このモデルではなく EvacuationShelter で表し、その shelter からここを参照します。",
-        "en": "One designated shelter (指定避難所, Basic Act on Disaster Management Art. 49-7), the master record of a facility where evacuees stay for a while, as municipalities register it and GSI publishes it. Opening status and evacuee counts are not here (that is EvacuationShelter, which links here with shelter)."
-      },
-      "sampleProperties": [
-        "name",
-        "nameKana",
-        "externalShelterId",
-        "nationalShelterId",
-        "localGovernmentCode",
-        "shelterType",
-        "address",
-        "location",
-        "maxCapacity",
-        "targetEvacuees",
-        "alsoEmergencyEvacuationSite",
-        "site",
-        "designationNotes",
-        "description"
-      ],
-      "pageUrl": "https://datamodels.jp/models/disaster/DesignatedShelter/",
-      "pageUrlEn": "https://datamodels.jp/en/models/disaster/DesignatedShelter/",
-      "exampleUrls": [
-        "https://datamodels.jp/examples/disaster/DesignatedShelter/example-normalized.jsonld",
-        "https://datamodels.jp/examples/disaster/DesignatedShelter/example.json"
-      ],
-      "mappingUrls": [
-        "https://datamodels.jp/mapping/disaster/DesignatedShelter/eei.yaml",
-        "https://datamodels.jp/mapping/disaster/DesignatedShelter/gsi-designated-shelter.yaml"
-      ],
-      "mappings": [
-        {
-          "url": "https://datamodels.jp/mapping/disaster/DesignatedShelter/eei.yaml",
-          "standard": {
-            "ja": "災害対応基本共有情報（EEI）第1.1版（内閣府（防災担当）、2025年6月）「21 避難所等：避難所」の平時整備の属性",
-            "en": "Essential Elements of Information (EEI, 災害対応基本共有情報) version 1.1 (Cabinet Office, June 2025), item 21 避難所等: 避難所 (shelters), the attributes kept in normal times (平時整備)"
-          }
-        },
-        {
-          "url": "https://datamodels.jp/mapping/disaster/DesignatedShelter/gsi-designated-shelter.yaml",
-          "standard": {
-            "ja": "国土地理院「指定避難所データ」（市町村別 CSV、避難所等データダウンロードサイト）",
-            "en": "GSI's designated shelter data (one CSV per municipality, 避難所等データダウンロードサイト)"
-          }
-        }
-      ],
-      "attributes": [
-        {
-          "name": "name",
-          "iri": "https://uri.etsi.org/ngsi-ld/name",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": true,
-          "description": {
-            "ja": "指定避難所の名称（施設の名前）",
-            "en": "Name of the shelter (the facility's name)"
-          }
-        },
-        {
-          "name": "nameKana",
-          "iri": "https://datamodels.jp/ns/disaster/nameKana",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "施設名の読み（全角カタカナ）",
-            "en": "Name in full-width katakana"
-          }
-        },
-        {
-          "name": "externalShelterId",
-          "iri": "https://datamodels.jp/ns/disaster/externalShelterId",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "市町村の避難所一覧での ID（市町村の中で一意）。nationalShelterId が無いときは必須です。",
-            "en": "The shelter's ID in the municipality's own list (unique within it). Required when nationalShelterId is not given"
-          }
-        },
-        {
-          "name": "nationalShelterId",
-          "iri": "https://datamodels.jp/ns/disaster/nationalShelterId",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "全国共通避難所・避難場所 ID（14 文字。国土地理院のデータの「共通 ID」）。このモデルで使えるのは、種別コード 11（一般の指定避難所）と 12（福祉避難所）だけです。ID の構造と出典は、EvacuationShelter の対応表「全国共通避難所・避難場所 ID」（gsi-national-shelter-id）にまとめています。externalShelterId が無いときは必須です。",
-            "en": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's data). Only type codes 11 (general designated shelter) and 12 (welfare shelter) are valid on this model. Its structure and source are described once, in EvacuationShelter's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalShelterId is not given"
-          }
-        },
-        {
-          "name": "localGovernmentCode",
-          "iri": "https://datamodels.jp/ns/common/localGovernmentCode",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": true,
-          "description": {
-            "ja": "指定する市町村の全国地方公共団体コード（検査数字を含む 6 桁）",
-            "en": "Local government code (6 digits including the check digit) of the municipality that designates the shelter"
-          }
-        },
-        {
-          "name": "shelterType",
-          "iri": "https://datamodels.jp/ns/disaster/shelterType",
-          "ngsiType": "Property",
-          "type": "string",
-          "enum": [
-            "general",
-            "welfare"
-          ],
-          "required": false,
-          "description": {
-            "ja": "general（一般の避難所）か welfare（福祉避難所。特別な配慮が必要な人のための避難所）。nationalShelterId の種別コードの 2 桁目と同じです。",
-            "en": "general (一般避難所) or welfare (福祉避難所, for people who need special care); the same as the second type digit of nationalShelterId"
-          }
-        },
-        {
-          "name": "address",
-          "iri": "https://schema.org/address",
-          "ngsiType": "Property",
-          "type": "object",
-          "valueModel": "https://datamodels.jp/ns/common/JapaneseAddress",
-          "required": false,
-          "description": {
-            "ja": "所在地（JapaneseAddress）",
-            "en": "Address of the shelter (JapaneseAddress)"
-          }
-        },
-        {
-          "name": "location",
-          "iri": "https://uri.etsi.org/ngsi-ld/location",
-          "ngsiType": "GeoProperty",
-          "type": "object",
-          "valueModel": "https://datamodels.jp/ns/common/Geometry",
-          "required": false,
-          "description": {
-            "ja": "位置（点）",
-            "en": "Location (a point)"
-          }
-        },
-        {
-          "name": "maxCapacity",
-          "iri": "https://datamodels.jp/ns/disaster/maxCapacity",
-          "ngsiType": "Property",
-          "type": "integer",
-          "required": false,
-          "description": {
-            "ja": "想定収容人数",
-            "en": "Number of people the shelter is planned to hold"
-          }
-        },
-        {
-          "name": "targetEvacuees",
-          "iri": "https://datamodels.jp/ns/disaster/targetEvacuees",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "受入対象者（市町村の書き方のまま。福祉避難所の対象など）",
-            "en": "Who the shelter is for, in the municipality's words (for example for a welfare shelter)"
-          }
-        },
-        {
-          "name": "alsoEmergencyEvacuationSite",
-          "iri": "https://datamodels.jp/ns/disaster/alsoEmergencyEvacuationSite",
-          "ngsiType": "Property",
-          "type": "boolean",
-          "required": false,
-          "description": {
-            "ja": "同じ住所に指定緊急避難場所があるとき true",
-            "en": "true when a designated emergency evacuation site has the same address"
-          }
-        },
-        {
-          "name": "site",
-          "iri": "https://datamodels.jp/ns/disaster/site",
-          "ngsiType": "Relationship",
-          "type": "string",
-          "format": "uri",
-          "target": "https://datamodels.jp/ns/disaster/EvacuationSite",
-          "required": false,
-          "description": {
-            "ja": "同じ場所の指定緊急避難場所（EvacuationSite）",
-            "en": "The designated emergency evacuation site (EvacuationSite) at the same place"
-          }
-        },
-        {
-          "name": "designationNotes",
-          "iri": "https://datamodels.jp/ns/disaster/designationNotes",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "その他市町村長が必要と認める事項",
-            "en": "Other matters the mayor considers necessary"
-          }
-        },
-        {
-          "name": "description",
-          "iri": "http://purl.org/dc/terms/description",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "備考",
-            "en": "Remarks"
-          }
-        }
-      ],
-      "adapters": {
-        "geonicdb": "https://datamodels.jp/adapters/geonicdb/disaster/DesignatedShelter.json"
-      }
-    },
-    {
-      "type": "EvacuationShelter",
-      "kind": "entity",
-      "typeIri": "https://datamodels.jp/ns/disaster/EvacuationShelter",
-      "subject": "disaster",
-      "domain": "disaster",
-      "source": "minted",
-      "contextUrl": "https://datamodels.jp/context/disaster/v1.0.0.jsonld",
-      "contextAliasUrl": "https://datamodels.jp/context/disaster/v1.jsonld",
-      "schemaUrl": "https://datamodels.jp/schema/disaster/EvacuationShelter/v1.0.0.json",
-      "vocabularyUrl": "https://datamodels.jp/vocab/disaster/v1.0.0.jsonld",
-      "version": "1.0.0",
-      "status": "draft",
-      "title": {
-        "ja": "避難所の運用状況",
-        "en": "Evacuation shelter operation"
-      },
-      "description": {
-        "ja": "避難所 1 か所の運用状況のデータです。避難所そのものの基本情報（名称、位置など）は持ちません。指定避難所は、shelter（DesignatedShelter）、externalShelterId、nationalShelterId のどれかで参照します（どれか 1 つは必須）。そのうえに、開設状況と避難者数だけを重ねます。同じ場所の指定緊急避難場所は、site で EvacuationSite を参照します。災害対策基本法第 49 条の 7 に基づいて市町村長が指定する「指定避難所」の運用を想定しています。同法第 49 条の 4 の「指定緊急避難場所」とは別のものです。",
-        "en": "Operational overlay for one evacuation shelter. The shelter master data (name, location) is not included: the designated shelter is referenced by shelter (DesignatedShelter) or by externalShelterId / nationalShelterId, and one of the three is required. Only opening status and evacuee counts live here. When the shelter is also a designated emergency evacuation site, site links to its EvacuationSite. Models the operation of a 指定避難所 (designated shelter, Basic Act on Disaster Management Art. 49-7), a distinct legal concept from the 指定緊急避難場所 (designated emergency evacuation site, Art. 49-4)."
-      },
-      "sampleProperties": [
-        "externalShelterId",
-        "nationalShelterId",
-        "localGovernmentCode",
-        "shelter",
-        "site",
-        "openingStatus",
-        "statusLabel",
-        "evacueeHouseholds",
-        "evacueeTotal",
-        "evacueeFemale",
-        "evacueeMale",
-        "description",
-        "openedAt",
-        "closedAt"
-      ],
-      "pageUrl": "https://datamodels.jp/models/disaster/EvacuationShelter/",
-      "pageUrlEn": "https://datamodels.jp/en/models/disaster/EvacuationShelter/",
-      "exampleUrls": [
-        "https://datamodels.jp/examples/disaster/EvacuationShelter/example-normalized.jsonld",
-        "https://datamodels.jp/examples/disaster/EvacuationShelter/example.json"
-      ],
-      "mappingUrls": [
-        "https://datamodels.jp/mapping/disaster/EvacuationShelter/cao-hinanjo-guideline.yaml",
-        "https://datamodels.jp/mapping/disaster/EvacuationShelter/eei.yaml",
-        "https://datamodels.jp/mapping/disaster/EvacuationShelter/gsi-national-shelter-id.yaml",
-        "https://datamodels.jp/mapping/disaster/EvacuationShelter/jichitai-opendata-shelter.yaml"
-      ],
-      "mappings": [
-        {
-          "url": "https://datamodels.jp/mapping/disaster/EvacuationShelter/cao-hinanjo-guideline.yaml",
-          "standard": {
-            "ja": "避難所運営等避難生活支援のためのガイドライン（チェックリスト）平成28年4月（令和6年12月改定）内閣府（防災担当）",
-            "en": "Guideline (checklist) for shelter operation and evacuation-life support, April 2016 (revised December 2024), Cabinet Office (Disaster Management)"
-          }
-        },
-        {
-          "url": "https://datamodels.jp/mapping/disaster/EvacuationShelter/eei.yaml",
-          "standard": {
-            "ja": "災害対応基本共有情報（EEI）第1.1版（内閣府（防災担当）、2025年6月）「21 避難所等：避難所」の災害時取得の属性",
-            "en": "Essential Elements of Information (EEI, 災害対応基本共有情報) version 1.1 (Cabinet Office, June 2025), item 21 避難所等: 避難所 (shelters), the attributes collected during a disaster (災害時取得)"
-          }
-        },
-        {
-          "url": "https://datamodels.jp/mapping/disaster/EvacuationShelter/gsi-national-shelter-id.yaml",
-          "standard": {
-            "ja": "全国共通避難所・避難場所ID（内閣府 新総合防災情報システム/SOBO-WEB、国土地理院「避難所等データ整備ウェブシステム」で採番。国土地理院の指定緊急避難場所・指定避難所データ CSV にも「共通ID」列として収録）",
-            "en": "The nationwide common shelter/evacuation-site ID (assigned via the Cabinet Office's new comprehensive disaster information system, SOBO-WEB, and GSI's shelter-data maintenance web system; also published as the '共通ID' column of GSI's designated-shelter/evacuation-site CSV data)"
-          }
-        },
-        {
-          "url": "https://datamodels.jp/mapping/disaster/EvacuationShelter/jichitai-opendata-shelter.yaml",
-          "standard": {
-            "ja": "自治体標準オープンデータセット・データ項目定義書A（20260801版）シート「03.指定緊急避難場所一覧」（デジタル庁）",
-            "en": "Municipal standard open dataset, data item definition sheet A (2026-08-01), sheet '03. designated emergency evacuation sites' (Digital Agency)"
-          }
-        }
-      ],
-      "attributes": [
-        {
-          "name": "externalShelterId",
-          "iri": "https://datamodels.jp/ns/disaster/externalShelterId",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "市町村の避難所一覧での ID（市町村の中で一意）。localGovernmentCode と合わせると全国で一意になります。DesignatedShelter の externalShelterId と同じ ID です。shelter、externalShelterId、nationalShelterId のどれか 1 つは必須です。",
-            "en": "The shelter's ID in the municipality's own shelter list (unique within it). Together with localGovernmentCode it is unique nationwide; the same ID as DesignatedShelter's externalShelterId. One of shelter, externalShelterId and nationalShelterId is required"
-          }
-        },
-        {
-          "name": "nationalShelterId",
-          "iri": "https://datamodels.jp/ns/disaster/nationalShelterId",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "全国共通避難所・避難場所 ID（14 文字。国土地理院のデータの「共通 ID」）。このモデルで使えるのは、種別コード 11（一般の指定避難所）と 12（福祉避難所）だけです。採番されていなければ、空文字にせず属性ごと省きます。ID の構造と出典は、このモデルの対応表「全国共通避難所・避難場所 ID」（gsi-national-shelter-id）にまとめています。shelter、externalShelterId、nationalShelterId のどれか 1 つは必須です。",
-            "en": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's data). Only type codes 11 (general designated shelter) and 12 (welfare shelter) are valid on this model. When none is assigned, leave the property out rather than send an empty string. Its structure and source are described once, in EvacuationShelter's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). One of shelter, externalShelterId and nationalShelterId is required"
-          }
-        },
-        {
-          "name": "localGovernmentCode",
-          "iri": "https://datamodels.jp/ns/common/localGovernmentCode",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": true,
-          "description": {
-            "ja": "一覧を公開する自治体の全国地方公共団体コード（総務省の「全国地方公共団体コード仕様」（平成 19 年 4 月 1 日）による、検査数字を含む 6 桁）",
-            "en": "Local government code of the municipality that publishes the shelter list (全国地方公共団体コード per MIC's \"全国地方公共団体コード仕様\", 2007-04-01; 6 digits including the check digit)"
-          }
-        },
-        {
-          "name": "shelter",
-          "iri": "https://datamodels.jp/ns/disaster/shelter",
-          "ngsiType": "Relationship",
-          "type": "string",
-          "format": "uri",
-          "target": "https://datamodels.jp/ns/disaster/DesignatedShelter",
-          "required": false,
-          "description": {
-            "ja": "この運用状況が対象とする指定避難所（DesignatedShelter）。shelter、externalShelterId、nationalShelterId のどれか 1 つは必須です。",
-            "en": "The designated shelter (DesignatedShelter) this operation record is for. One of shelter, externalShelterId and nationalShelterId is required"
-          }
-        },
-        {
-          "name": "site",
-          "iri": "https://datamodels.jp/ns/disaster/site",
-          "ngsiType": "Relationship",
-          "type": "string",
-          "format": "uri",
-          "target": "https://datamodels.jp/ns/disaster/EvacuationSite",
-          "required": false,
-          "description": {
-            "ja": "同じ場所にある指定緊急避難場所（EvacuationSite）。避難所が指定緊急避難場所を兼ねるときに使います。",
-            "en": "The designated emergency evacuation site (EvacuationSite) at the same place, when the shelter is also one"
-          }
-        },
-        {
-          "name": "openingStatus",
-          "iri": "https://datamodels.jp/ns/disaster/openingStatus",
-          "ngsiType": "Property",
-          "type": "string",
-          "enum": [
-            "open",
-            "closed",
-            "full",
-            "requested"
-          ],
-          "required": false,
-          "description": {
-            "ja": "正規化した開設状況：open（開設中）、closed（未開設・閉鎖）、full（満員）、requested（開設を依頼・指示されたが、まだ確認できていない）。requested は、公的なコード表や用語集には見当たらない区分です。現場での呼び方も、必ず statusLabel に書きます。合う値がないときは省き、statusLabel だけを送ります。",
-            "en": "Normalised opening state: open, closed, full (open but at capacity), requested (opening has been requested/instructed but not yet confirmed open; no public controlled vocabulary defines this state). The local wording always also goes in statusLabel. When no value fits, leave it out and send only statusLabel"
-          }
-        },
-        {
-          "name": "statusLabel",
-          "iri": "https://datamodels.jp/ns/task/statusLabel",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "現場や元のシステムでの開設状況の呼び方（例：未開設、開設中、満員、依頼中）。openingStatus を省いたときは必須です。",
-            "en": "The opening status in the local or source system's wording (e.g. 未開設, 開設中, 満員, 依頼中). Required when openingStatus is left out"
-          }
-        },
-        {
-          "name": "evacueeHouseholds",
-          "iri": "https://datamodels.jp/ns/disaster/evacueeHouseholds",
-          "ngsiType": "Property",
-          "type": "integer",
-          "required": false,
-          "description": {
-            "ja": "避難世帯数",
-            "en": "Number of evacuated households"
-          }
-        },
-        {
-          "name": "evacueeTotal",
-          "iri": "https://datamodels.jp/ns/disaster/evacueeTotal",
-          "ngsiType": "Property",
-          "type": "integer",
-          "required": false,
-          "description": {
-            "ja": "避難人数合計",
-            "en": "Total number of evacuees"
-          }
-        },
-        {
-          "name": "evacueeFemale",
-          "iri": "https://datamodels.jp/ns/disaster/evacueeFemale",
-          "ngsiType": "Property",
-          "type": "integer",
-          "required": false,
-          "description": {
-            "ja": "避難人数（女）",
-            "en": "Number of female evacuees"
-          }
-        },
-        {
-          "name": "evacueeMale",
-          "iri": "https://datamodels.jp/ns/disaster/evacueeMale",
-          "ngsiType": "Property",
-          "type": "integer",
-          "required": false,
-          "description": {
-            "ja": "避難人数（男）",
-            "en": "Number of male evacuees"
-          }
-        },
-        {
-          "name": "description",
-          "iri": "http://purl.org/dc/terms/description",
-          "ngsiType": "Property",
-          "type": "string",
-          "required": false,
-          "description": {
-            "ja": "メモ",
-            "en": "Free-text memo"
-          }
-        },
-        {
-          "name": "openedAt",
-          "iri": "https://datamodels.jp/ns/disaster/openedAt",
-          "ngsiType": "Property",
-          "type": "string",
-          "format": "date-time",
-          "required": false,
-          "description": {
-            "ja": "開設日時",
-            "en": "Time the shelter opened"
-          }
-        },
-        {
-          "name": "closedAt",
-          "iri": "https://datamodels.jp/ns/disaster/closedAt",
-          "ngsiType": "Property",
-          "type": "string",
-          "format": "date-time",
-          "required": false,
-          "description": {
-            "ja": "閉鎖日時",
-            "en": "Time the shelter closed"
-          }
-        }
-      ],
-      "adapters": {
-        "geonicdb": "https://datamodels.jp/adapters/geonicdb/disaster/EvacuationShelter.json"
-      }
-    },
-    {
-      "type": "EvacuationSite",
-      "kind": "entity",
-      "typeIri": "https://datamodels.jp/ns/disaster/EvacuationSite",
-      "subject": "disaster",
-      "domain": "disaster",
-      "source": "minted",
-      "contextUrl": "https://datamodels.jp/context/disaster/v1.0.0.jsonld",
-      "contextAliasUrl": "https://datamodels.jp/context/disaster/v1.jsonld",
-      "schemaUrl": "https://datamodels.jp/schema/disaster/EvacuationSite/v1.0.0.json",
+      "schemaUrl": "https://datamodels.jp/schema/disaster/DesignatedEmergencyEvacuationSite/v1.0.0.json",
       "vocabularyUrl": "https://datamodels.jp/vocab/disaster/v1.0.0.jsonld",
       "version": "1.0.0",
       "status": "draft",
@@ -1280,8 +798,8 @@
         "en": "Designated emergency evacuation site"
       },
       "description": {
-        "ja": "指定緊急避難場所（災害対策基本法第 49 条の 4）1 か所のデータです。自治体が「指定緊急避難場所一覧」（自治体標準オープンデータセット 03）として公開する一覧の 1 行にあたり、名称や所在地などの基本情報を持ちます。指定は災害の種別ごとです。開設状況や避難者数は、このモデルではなく EvacuationShelter で表します。",
-        "en": "One designated emergency evacuation site (指定緊急避難場所, Basic Act on Disaster Management Art. 49-4), one row of the list a municipality publishes as 自治体標準オープンデータセット dataset 03. Sites are designated per hazard. Opening status and evacuee counts are not here (that is EvacuationShelter)."
+        "ja": "指定緊急避難場所（災害対策基本法第 49 条の 4）1 か所のデータです。自治体が「指定緊急避難場所一覧」（自治体標準オープンデータセット 03）として公開する一覧の 1 行にあたり、名称や所在地などの基本情報を持ちます。指定は災害の種別ごとです。開設状況や避難者数は、このモデルではなく ShelterOperation で表します。",
+        "en": "One designated emergency evacuation site (指定緊急避難場所, Basic Act on Disaster Management Art. 49-4), one row of the list a municipality publishes as 自治体標準オープンデータセット dataset 03. Sites are designated per hazard. Opening status and evacuee counts are not here (that is ShelterOperation)."
       },
       "sampleProperties": [
         "name",
@@ -1302,34 +820,34 @@
         "url",
         "description"
       ],
-      "pageUrl": "https://datamodels.jp/models/disaster/EvacuationSite/",
-      "pageUrlEn": "https://datamodels.jp/en/models/disaster/EvacuationSite/",
+      "pageUrl": "https://datamodels.jp/models/disaster/DesignatedEmergencyEvacuationSite/",
+      "pageUrlEn": "https://datamodels.jp/en/models/disaster/DesignatedEmergencyEvacuationSite/",
       "exampleUrls": [
-        "https://datamodels.jp/examples/disaster/EvacuationSite/example-normalized.jsonld",
-        "https://datamodels.jp/examples/disaster/EvacuationSite/example.json"
+        "https://datamodels.jp/examples/disaster/DesignatedEmergencyEvacuationSite/example-normalized.jsonld",
+        "https://datamodels.jp/examples/disaster/DesignatedEmergencyEvacuationSite/example.json"
       ],
       "mappingUrls": [
-        "https://datamodels.jp/mapping/disaster/EvacuationSite/eei.yaml",
-        "https://datamodels.jp/mapping/disaster/EvacuationSite/gsi-emergency-site.yaml",
-        "https://datamodels.jp/mapping/disaster/EvacuationSite/jichitai-opendata-site.yaml"
+        "https://datamodels.jp/mapping/disaster/DesignatedEmergencyEvacuationSite/eei.yaml",
+        "https://datamodels.jp/mapping/disaster/DesignatedEmergencyEvacuationSite/gsi-emergency-site.yaml",
+        "https://datamodels.jp/mapping/disaster/DesignatedEmergencyEvacuationSite/jichitai-opendata-site.yaml"
       ],
       "mappings": [
         {
-          "url": "https://datamodels.jp/mapping/disaster/EvacuationSite/eei.yaml",
+          "url": "https://datamodels.jp/mapping/disaster/DesignatedEmergencyEvacuationSite/eei.yaml",
           "standard": {
             "ja": "災害対応基本共有情報（EEI）第1.1版（内閣府（防災担当）、2025年6月）「21 避難所等：避難場所」",
             "en": "Essential Elements of Information (EEI, 災害対応基本共有情報) version 1.1 (Cabinet Office, June 2025), item 21 避難所等: 避難場所 (evacuation sites)"
           }
         },
         {
-          "url": "https://datamodels.jp/mapping/disaster/EvacuationSite/gsi-emergency-site.yaml",
+          "url": "https://datamodels.jp/mapping/disaster/DesignatedEmergencyEvacuationSite/gsi-emergency-site.yaml",
           "standard": {
             "ja": "国土地理院「指定緊急避難場所データ」（市町村別 CSV、避難所等データダウンロードサイト）",
             "en": "GSI's designated emergency evacuation site data (one CSV per municipality, 避難所等データダウンロードサイト)"
           }
         },
         {
-          "url": "https://datamodels.jp/mapping/disaster/EvacuationSite/jichitai-opendata-site.yaml",
+          "url": "https://datamodels.jp/mapping/disaster/DesignatedEmergencyEvacuationSite/jichitai-opendata-site.yaml",
           "standard": {
             "ja": "自治体標準オープンデータセット・データ項目定義書A（20260801版）シート「03.指定緊急避難場所一覧」（デジタル庁）",
             "en": "Municipal standard open dataset, data item definition sheet A (2026-08-01), sheet '03. designated emergency evacuation sites' (Digital Agency)"
@@ -1388,8 +906,8 @@
           "type": "string",
           "required": false,
           "description": {
-            "ja": "全国共通避難所・避難場所 ID（14 文字。国土地理院の指定緊急避難場所データの「共通 ID」）。このモデルで使えるのは、種別コード 20（指定緊急避難場所）だけです。採番されていなければ省きます。ID の構造と出典は、EvacuationShelter の対応表「全国共通避難所・避難場所 ID」（gsi-national-shelter-id）にまとめています。externalSiteId が無いときは必須です。",
-            "en": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's designated emergency evacuation site data). Only type code 20 (designated emergency evacuation site) is valid on this model. Leave it out when none is assigned. Its structure and source are described once, in EvacuationShelter's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalSiteId is not given"
+            "ja": "全国共通避難所・避難場所 ID（14 文字。国土地理院の指定緊急避難場所データの「共通 ID」）。このモデルで使えるのは、種別コード 20（指定緊急避難場所）だけです。採番されていなければ省きます。ID の構造と出典は、ShelterOperation の対応表「全国共通避難所・避難場所 ID」（gsi-national-shelter-id）にまとめています。externalSiteId が無いときは必須です。",
+            "en": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's designated emergency evacuation site data). Only type code 20 (designated emergency evacuation site) is valid on this model. Leave it out when none is assigned. Its structure and source are described once, in ShelterOperation's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalSiteId is not given"
           }
         },
         {
@@ -1545,7 +1063,489 @@
         }
       ],
       "adapters": {
-        "geonicdb": "https://datamodels.jp/adapters/geonicdb/disaster/EvacuationSite.json"
+        "geonicdb": "https://datamodels.jp/adapters/geonicdb/disaster/DesignatedEmergencyEvacuationSite.json"
+      }
+    },
+    {
+      "type": "DesignatedShelter",
+      "kind": "entity",
+      "typeIri": "https://datamodels.jp/ns/disaster/DesignatedShelter",
+      "subject": "disaster",
+      "domain": "disaster",
+      "source": "minted",
+      "contextUrl": "https://datamodels.jp/context/disaster/v1.0.0.jsonld",
+      "contextAliasUrl": "https://datamodels.jp/context/disaster/v1.jsonld",
+      "schemaUrl": "https://datamodels.jp/schema/disaster/DesignatedShelter/v1.0.0.json",
+      "vocabularyUrl": "https://datamodels.jp/vocab/disaster/v1.0.0.jsonld",
+      "version": "1.0.0",
+      "status": "draft",
+      "title": {
+        "ja": "指定避難所",
+        "en": "Designated shelter"
+      },
+      "description": {
+        "ja": "指定避難所（災害対策基本法第 49 条の 7）1 か所のデータです。避難した人が一定期間滞在する施設の基本情報（名称、所在地など）を持ちます。市町村が登録し、国土地理院が公開しています。開設状況や避難者数は、このモデルではなく ShelterOperation で表し、その shelter からここを参照します。",
+        "en": "One designated shelter (指定避難所, Basic Act on Disaster Management Art. 49-7), the master record of a facility where evacuees stay for a while, as municipalities register it and GSI publishes it. Opening status and evacuee counts are not here (that is ShelterOperation, which links here with shelter)."
+      },
+      "sampleProperties": [
+        "name",
+        "nameKana",
+        "externalShelterId",
+        "nationalShelterId",
+        "localGovernmentCode",
+        "shelterType",
+        "address",
+        "location",
+        "maxCapacity",
+        "targetEvacuees",
+        "alsoEmergencyEvacuationSite",
+        "site",
+        "designationNotes",
+        "description"
+      ],
+      "pageUrl": "https://datamodels.jp/models/disaster/DesignatedShelter/",
+      "pageUrlEn": "https://datamodels.jp/en/models/disaster/DesignatedShelter/",
+      "exampleUrls": [
+        "https://datamodels.jp/examples/disaster/DesignatedShelter/example-normalized.jsonld",
+        "https://datamodels.jp/examples/disaster/DesignatedShelter/example.json"
+      ],
+      "mappingUrls": [
+        "https://datamodels.jp/mapping/disaster/DesignatedShelter/eei.yaml",
+        "https://datamodels.jp/mapping/disaster/DesignatedShelter/gsi-designated-shelter.yaml"
+      ],
+      "mappings": [
+        {
+          "url": "https://datamodels.jp/mapping/disaster/DesignatedShelter/eei.yaml",
+          "standard": {
+            "ja": "災害対応基本共有情報（EEI）第1.1版（内閣府（防災担当）、2025年6月）「21 避難所等：避難所」の平時整備の属性",
+            "en": "Essential Elements of Information (EEI, 災害対応基本共有情報) version 1.1 (Cabinet Office, June 2025), item 21 避難所等: 避難所 (shelters), the attributes kept in normal times (平時整備)"
+          }
+        },
+        {
+          "url": "https://datamodels.jp/mapping/disaster/DesignatedShelter/gsi-designated-shelter.yaml",
+          "standard": {
+            "ja": "国土地理院「指定避難所データ」（市町村別 CSV、避難所等データダウンロードサイト）",
+            "en": "GSI's designated shelter data (one CSV per municipality, 避難所等データダウンロードサイト)"
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "iri": "https://uri.etsi.org/ngsi-ld/name",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": true,
+          "description": {
+            "ja": "指定避難所の名称（施設の名前）",
+            "en": "Name of the shelter (the facility's name)"
+          }
+        },
+        {
+          "name": "nameKana",
+          "iri": "https://datamodels.jp/ns/disaster/nameKana",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "施設名の読み（全角カタカナ）",
+            "en": "Name in full-width katakana"
+          }
+        },
+        {
+          "name": "externalShelterId",
+          "iri": "https://datamodels.jp/ns/disaster/externalShelterId",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "市町村の避難所一覧での ID（市町村の中で一意）。nationalShelterId が無いときは必須です。",
+            "en": "The shelter's ID in the municipality's own list (unique within it). Required when nationalShelterId is not given"
+          }
+        },
+        {
+          "name": "nationalShelterId",
+          "iri": "https://datamodels.jp/ns/disaster/nationalShelterId",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "全国共通避難所・避難場所 ID（14 文字。国土地理院のデータの「共通 ID」）。このモデルで使えるのは、種別コード 11（一般の指定避難所）と 12（福祉避難所）だけです。ID の構造と出典は、ShelterOperation の対応表「全国共通避難所・避難場所 ID」（gsi-national-shelter-id）にまとめています。externalShelterId が無いときは必須です。",
+            "en": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's data). Only type codes 11 (general designated shelter) and 12 (welfare shelter) are valid on this model. Its structure and source are described once, in ShelterOperation's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). Required when externalShelterId is not given"
+          }
+        },
+        {
+          "name": "localGovernmentCode",
+          "iri": "https://datamodels.jp/ns/common/localGovernmentCode",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": true,
+          "description": {
+            "ja": "指定する市町村の全国地方公共団体コード（検査数字を含む 6 桁）",
+            "en": "Local government code (6 digits including the check digit) of the municipality that designates the shelter"
+          }
+        },
+        {
+          "name": "shelterType",
+          "iri": "https://datamodels.jp/ns/disaster/shelterType",
+          "ngsiType": "Property",
+          "type": "string",
+          "enum": [
+            "general",
+            "welfare"
+          ],
+          "required": false,
+          "description": {
+            "ja": "general（一般の避難所）か welfare（福祉避難所。特別な配慮が必要な人のための避難所）。nationalShelterId の種別コードの 2 桁目と同じです。",
+            "en": "general (一般避難所) or welfare (福祉避難所, for people who need special care); the same as the second type digit of nationalShelterId"
+          }
+        },
+        {
+          "name": "address",
+          "iri": "https://schema.org/address",
+          "ngsiType": "Property",
+          "type": "object",
+          "valueModel": "https://datamodels.jp/ns/common/JapaneseAddress",
+          "required": false,
+          "description": {
+            "ja": "所在地（JapaneseAddress）",
+            "en": "Address of the shelter (JapaneseAddress)"
+          }
+        },
+        {
+          "name": "location",
+          "iri": "https://uri.etsi.org/ngsi-ld/location",
+          "ngsiType": "GeoProperty",
+          "type": "object",
+          "valueModel": "https://datamodels.jp/ns/common/Geometry",
+          "required": false,
+          "description": {
+            "ja": "位置（点）",
+            "en": "Location (a point)"
+          }
+        },
+        {
+          "name": "maxCapacity",
+          "iri": "https://datamodels.jp/ns/disaster/maxCapacity",
+          "ngsiType": "Property",
+          "type": "integer",
+          "required": false,
+          "description": {
+            "ja": "想定収容人数",
+            "en": "Number of people the shelter is planned to hold"
+          }
+        },
+        {
+          "name": "targetEvacuees",
+          "iri": "https://datamodels.jp/ns/disaster/targetEvacuees",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "受入対象者（市町村の書き方のまま。福祉避難所の対象など）",
+            "en": "Who the shelter is for, in the municipality's words (for example for a welfare shelter)"
+          }
+        },
+        {
+          "name": "alsoEmergencyEvacuationSite",
+          "iri": "https://datamodels.jp/ns/disaster/alsoEmergencyEvacuationSite",
+          "ngsiType": "Property",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "ja": "同じ住所に指定緊急避難場所があるとき true",
+            "en": "true when a designated emergency evacuation site has the same address"
+          }
+        },
+        {
+          "name": "site",
+          "iri": "https://datamodels.jp/ns/disaster/site",
+          "ngsiType": "Relationship",
+          "type": "string",
+          "format": "uri",
+          "target": "https://datamodels.jp/ns/disaster/DesignatedEmergencyEvacuationSite",
+          "required": false,
+          "description": {
+            "ja": "同じ場所の指定緊急避難場所（DesignatedEmergencyEvacuationSite）",
+            "en": "The designated emergency evacuation site (DesignatedEmergencyEvacuationSite) at the same place"
+          }
+        },
+        {
+          "name": "designationNotes",
+          "iri": "https://datamodels.jp/ns/disaster/designationNotes",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "その他市町村長が必要と認める事項",
+            "en": "Other matters the mayor considers necessary"
+          }
+        },
+        {
+          "name": "description",
+          "iri": "http://purl.org/dc/terms/description",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "備考",
+            "en": "Remarks"
+          }
+        }
+      ],
+      "adapters": {
+        "geonicdb": "https://datamodels.jp/adapters/geonicdb/disaster/DesignatedShelter.json"
+      }
+    },
+    {
+      "type": "ShelterOperation",
+      "kind": "entity",
+      "typeIri": "https://datamodels.jp/ns/disaster/ShelterOperation",
+      "subject": "disaster",
+      "domain": "disaster",
+      "source": "minted",
+      "contextUrl": "https://datamodels.jp/context/disaster/v1.0.0.jsonld",
+      "contextAliasUrl": "https://datamodels.jp/context/disaster/v1.jsonld",
+      "schemaUrl": "https://datamodels.jp/schema/disaster/ShelterOperation/v1.0.0.json",
+      "vocabularyUrl": "https://datamodels.jp/vocab/disaster/v1.0.0.jsonld",
+      "version": "1.0.0",
+      "status": "draft",
+      "title": {
+        "ja": "避難所の運用状況",
+        "en": "Shelter operation"
+      },
+      "description": {
+        "ja": "避難所 1 か所の運用状況のデータです。避難所そのものの基本情報（名称、位置など）は持ちません。指定避難所は、shelter（DesignatedShelter）、externalShelterId、nationalShelterId のどれかで参照します（どれか 1 つは必須）。そのうえに、開設状況と避難者数だけを重ねます。同じ場所の指定緊急避難場所は、site で DesignatedEmergencyEvacuationSite を参照します。災害対策基本法第 49 条の 7 に基づいて市町村長が指定する「指定避難所」の運用を想定しています。同法第 49 条の 4 の「指定緊急避難場所」とは別のものです。",
+        "en": "Operational overlay for one evacuation shelter. The shelter master data (name, location) is not included: the designated shelter is referenced by shelter (DesignatedShelter) or by externalShelterId / nationalShelterId, and one of the three is required. Only opening status and evacuee counts live here. When the shelter is also a designated emergency evacuation site, site links to its DesignatedEmergencyEvacuationSite. Models the operation of a 指定避難所 (designated shelter, Basic Act on Disaster Management Art. 49-7), a distinct legal concept from the 指定緊急避難場所 (designated emergency evacuation site, Art. 49-4)."
+      },
+      "sampleProperties": [
+        "externalShelterId",
+        "nationalShelterId",
+        "localGovernmentCode",
+        "shelter",
+        "site",
+        "openingStatus",
+        "statusLabel",
+        "evacueeHouseholds",
+        "evacueeTotal",
+        "evacueeFemale",
+        "evacueeMale",
+        "description",
+        "openedAt",
+        "closedAt"
+      ],
+      "pageUrl": "https://datamodels.jp/models/disaster/ShelterOperation/",
+      "pageUrlEn": "https://datamodels.jp/en/models/disaster/ShelterOperation/",
+      "exampleUrls": [
+        "https://datamodels.jp/examples/disaster/ShelterOperation/example-normalized.jsonld",
+        "https://datamodels.jp/examples/disaster/ShelterOperation/example.json"
+      ],
+      "mappingUrls": [
+        "https://datamodels.jp/mapping/disaster/ShelterOperation/cao-hinanjo-guideline.yaml",
+        "https://datamodels.jp/mapping/disaster/ShelterOperation/eei.yaml",
+        "https://datamodels.jp/mapping/disaster/ShelterOperation/gsi-national-shelter-id.yaml",
+        "https://datamodels.jp/mapping/disaster/ShelterOperation/jichitai-opendata-shelter.yaml"
+      ],
+      "mappings": [
+        {
+          "url": "https://datamodels.jp/mapping/disaster/ShelterOperation/cao-hinanjo-guideline.yaml",
+          "standard": {
+            "ja": "避難所運営等避難生活支援のためのガイドライン（チェックリスト）平成28年4月（令和6年12月改定）内閣府（防災担当）",
+            "en": "Guideline (checklist) for shelter operation and evacuation-life support, April 2016 (revised December 2024), Cabinet Office (Disaster Management)"
+          }
+        },
+        {
+          "url": "https://datamodels.jp/mapping/disaster/ShelterOperation/eei.yaml",
+          "standard": {
+            "ja": "災害対応基本共有情報（EEI）第1.1版（内閣府（防災担当）、2025年6月）「21 避難所等：避難所」の災害時取得の属性",
+            "en": "Essential Elements of Information (EEI, 災害対応基本共有情報) version 1.1 (Cabinet Office, June 2025), item 21 避難所等: 避難所 (shelters), the attributes collected during a disaster (災害時取得)"
+          }
+        },
+        {
+          "url": "https://datamodels.jp/mapping/disaster/ShelterOperation/gsi-national-shelter-id.yaml",
+          "standard": {
+            "ja": "全国共通避難所・避難場所ID（内閣府 新総合防災情報システム/SOBO-WEB、国土地理院「避難所等データ整備ウェブシステム」で採番。国土地理院の指定緊急避難場所・指定避難所データ CSV にも「共通ID」列として収録）",
+            "en": "The nationwide common shelter/evacuation-site ID (assigned via the Cabinet Office's new comprehensive disaster information system, SOBO-WEB, and GSI's shelter-data maintenance web system; also published as the '共通ID' column of GSI's designated-shelter/evacuation-site CSV data)"
+          }
+        },
+        {
+          "url": "https://datamodels.jp/mapping/disaster/ShelterOperation/jichitai-opendata-shelter.yaml",
+          "standard": {
+            "ja": "自治体標準オープンデータセット・データ項目定義書A（20260801版）シート「03.指定緊急避難場所一覧」（デジタル庁）",
+            "en": "Municipal standard open dataset, data item definition sheet A (2026-08-01), sheet '03. designated emergency evacuation sites' (Digital Agency)"
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "name": "externalShelterId",
+          "iri": "https://datamodels.jp/ns/disaster/externalShelterId",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "市町村の避難所一覧での ID（市町村の中で一意）。localGovernmentCode と合わせると全国で一意になります。DesignatedShelter の externalShelterId と同じ ID です。shelter、externalShelterId、nationalShelterId のどれか 1 つは必須です。",
+            "en": "The shelter's ID in the municipality's own shelter list (unique within it). Together with localGovernmentCode it is unique nationwide; the same ID as DesignatedShelter's externalShelterId. One of shelter, externalShelterId and nationalShelterId is required"
+          }
+        },
+        {
+          "name": "nationalShelterId",
+          "iri": "https://datamodels.jp/ns/disaster/nationalShelterId",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "全国共通避難所・避難場所 ID（14 文字。国土地理院のデータの「共通 ID」）。このモデルで使えるのは、種別コード 11（一般の指定避難所）と 12（福祉避難所）だけです。採番されていなければ、空文字にせず属性ごと省きます。ID の構造と出典は、このモデルの対応表「全国共通避難所・避難場所 ID」（gsi-national-shelter-id）にまとめています。shelter、externalShelterId、nationalShelterId のどれか 1 つは必須です。",
+            "en": "The nationwide common shelter/evacuation-site ID (14 characters, the '共通ID' of GSI's data). Only type codes 11 (general designated shelter) and 12 (welfare shelter) are valid on this model. When none is assigned, leave the property out rather than send an empty string. Its structure and source are described once, in ShelterOperation's mapping 'nationwide common shelter/evacuation-site ID' (gsi-national-shelter-id). One of shelter, externalShelterId and nationalShelterId is required"
+          }
+        },
+        {
+          "name": "localGovernmentCode",
+          "iri": "https://datamodels.jp/ns/common/localGovernmentCode",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": true,
+          "description": {
+            "ja": "一覧を公開する自治体の全国地方公共団体コード（総務省の「全国地方公共団体コード仕様」（平成 19 年 4 月 1 日）による、検査数字を含む 6 桁）",
+            "en": "Local government code of the municipality that publishes the shelter list (全国地方公共団体コード per MIC's \"全国地方公共団体コード仕様\", 2007-04-01; 6 digits including the check digit)"
+          }
+        },
+        {
+          "name": "shelter",
+          "iri": "https://datamodels.jp/ns/disaster/shelter",
+          "ngsiType": "Relationship",
+          "type": "string",
+          "format": "uri",
+          "target": "https://datamodels.jp/ns/disaster/DesignatedShelter",
+          "required": false,
+          "description": {
+            "ja": "この運用状況が対象とする指定避難所（DesignatedShelter）。shelter、externalShelterId、nationalShelterId のどれか 1 つは必須です。",
+            "en": "The designated shelter (DesignatedShelter) this operation record is for. One of shelter, externalShelterId and nationalShelterId is required"
+          }
+        },
+        {
+          "name": "site",
+          "iri": "https://datamodels.jp/ns/disaster/site",
+          "ngsiType": "Relationship",
+          "type": "string",
+          "format": "uri",
+          "target": "https://datamodels.jp/ns/disaster/DesignatedEmergencyEvacuationSite",
+          "required": false,
+          "description": {
+            "ja": "同じ場所にある指定緊急避難場所（DesignatedEmergencyEvacuationSite）。避難所が指定緊急避難場所を兼ねるときに使います。",
+            "en": "The designated emergency evacuation site (DesignatedEmergencyEvacuationSite) at the same place, when the shelter is also one"
+          }
+        },
+        {
+          "name": "openingStatus",
+          "iri": "https://datamodels.jp/ns/disaster/openingStatus",
+          "ngsiType": "Property",
+          "type": "string",
+          "enum": [
+            "open",
+            "closed",
+            "full",
+            "requested"
+          ],
+          "required": false,
+          "description": {
+            "ja": "正規化した開設状況：open（開設中）、closed（未開設・閉鎖）、full（満員）、requested（開設を依頼・指示されたが、まだ確認できていない）。requested は、公的なコード表や用語集には見当たらない区分です。現場での呼び方も、必ず statusLabel に書きます。合う値がないときは省き、statusLabel だけを送ります。",
+            "en": "Normalised opening state: open, closed, full (open but at capacity), requested (opening has been requested/instructed but not yet confirmed open; no public controlled vocabulary defines this state). The local wording always also goes in statusLabel. When no value fits, leave it out and send only statusLabel"
+          }
+        },
+        {
+          "name": "statusLabel",
+          "iri": "https://datamodels.jp/ns/task/statusLabel",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "現場や元のシステムでの開設状況の呼び方（例：未開設、開設中、満員、依頼中）。openingStatus を省いたときは必須です。",
+            "en": "The opening status in the local or source system's wording (e.g. 未開設, 開設中, 満員, 依頼中). Required when openingStatus is left out"
+          }
+        },
+        {
+          "name": "evacueeHouseholds",
+          "iri": "https://datamodels.jp/ns/disaster/evacueeHouseholds",
+          "ngsiType": "Property",
+          "type": "integer",
+          "required": false,
+          "description": {
+            "ja": "避難世帯数",
+            "en": "Number of evacuated households"
+          }
+        },
+        {
+          "name": "evacueeTotal",
+          "iri": "https://datamodels.jp/ns/disaster/evacueeTotal",
+          "ngsiType": "Property",
+          "type": "integer",
+          "required": false,
+          "description": {
+            "ja": "避難人数合計",
+            "en": "Total number of evacuees"
+          }
+        },
+        {
+          "name": "evacueeFemale",
+          "iri": "https://datamodels.jp/ns/disaster/evacueeFemale",
+          "ngsiType": "Property",
+          "type": "integer",
+          "required": false,
+          "description": {
+            "ja": "避難人数（女）",
+            "en": "Number of female evacuees"
+          }
+        },
+        {
+          "name": "evacueeMale",
+          "iri": "https://datamodels.jp/ns/disaster/evacueeMale",
+          "ngsiType": "Property",
+          "type": "integer",
+          "required": false,
+          "description": {
+            "ja": "避難人数（男）",
+            "en": "Number of male evacuees"
+          }
+        },
+        {
+          "name": "description",
+          "iri": "http://purl.org/dc/terms/description",
+          "ngsiType": "Property",
+          "type": "string",
+          "required": false,
+          "description": {
+            "ja": "メモ",
+            "en": "Free-text memo"
+          }
+        },
+        {
+          "name": "openedAt",
+          "iri": "https://datamodels.jp/ns/disaster/openedAt",
+          "ngsiType": "Property",
+          "type": "string",
+          "format": "date-time",
+          "required": false,
+          "description": {
+            "ja": "開設日時",
+            "en": "Time the shelter opened"
+          }
+        },
+        {
+          "name": "closedAt",
+          "iri": "https://datamodels.jp/ns/disaster/closedAt",
+          "ngsiType": "Property",
+          "type": "string",
+          "format": "date-time",
+          "required": false,
+          "description": {
+            "ja": "閉鎖日時",
+            "en": "Time the shelter closed"
+          }
+        }
+      ],
+      "adapters": {
+        "geonicdb": "https://datamodels.jp/adapters/geonicdb/disaster/ShelterOperation.json"
       }
     },
     {

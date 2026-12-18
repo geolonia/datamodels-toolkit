@@ -1,4 +1,4 @@
-# Correspondence between EvacuationSite and GSI's designated emergency
+# Correspondence between DesignatedEmergencyEvacuationSite and GSI's designated emergency
 # evacuation site data (one CSV per municipality).
 standard:
   name:
@@ -13,7 +13,7 @@ standard:
     en: "GSI publishes the designated emergency evacuation sites every municipality registers, nationwide. Dataset 03 of the 自治体標準オープンデータセット was built from these columns. UTF-8 with a BOM. It carries the nationwide common ID but not the municipality's own ID."
 # How the converter (datamodels convert, geolonia/datamodels-toolkit) names the entities it makes from this list.
 convert:
-  id: "urn:ngsi-ld:EvacuationSite:{nationalShelterId}"
+  id: "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{nationalShelterId}"
 fields:
   nationalShelterId: { to: 共通ID, column: 共通ID }
   name: { to: 施設・場所名, column: 施設・場所名 }

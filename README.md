@@ -37,8 +37,8 @@ Or add it to a project (`npm install --save-dev @geolonia/datamodels@0.4.5`) and
 
 ```bash
 npx @geolonia/datamodels@0.4.5 search 避難
-npx @geolonia/datamodels@0.4.5 convert disaster/EvacuationSite jichitai-opendata-site sites.csv --out sites.json
-npx @geolonia/datamodels@0.4.5 export disaster/EvacuationSite --to csv
+npx @geolonia/datamodels@0.4.5 convert disaster/DesignatedEmergencyEvacuationSite jichitai-opendata-site sites.csv --out sites.json
+npx @geolonia/datamodels@0.4.5 export disaster/DesignatedEmergencyEvacuationSite --to csv
 npx @geolonia/datamodels@0.4.5 init my-models
 ```
 
