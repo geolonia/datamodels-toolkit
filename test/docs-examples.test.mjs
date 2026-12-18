@@ -149,15 +149,15 @@ example('bump', 'versions', ['bump', 'road', 'minor', '--offline'], { before: ()
 example('release', 'versions', ['release', 'road', '--offline']);
 
 // Convert lists. The municipal list has a row with a broken latitude: left out, and the exit code is 1.
-example('convert-standard', 'convert', ['convert', 'disaster/EvacuationSite', 'jichitai-opendata-site', '092011_evacuation_space.csv', '--out', 'sites.json'],
+example('convert-standard', 'convert', ['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'jichitai-opendata-site', '092011_evacuation_space.csv', '--out', 'sites.json'],
   { before: () => { cwd = work; }, exit: 1 });
-example('convert-set', 'convert', ['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', '13101_2.csv', '--set', 'localGovernmentCode=131016']);
-example('mapping', 'convert#your-own-list', ['mapping', 'disaster/EvacuationSite', 'my-list.csv', '--out', 'my-list.yaml']);
+example('convert-set', 'convert', ['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', '13101_2.csv', '--set', 'localGovernmentCode=131016']);
+example('mapping', 'convert#your-own-list', ['mapping', 'disaster/DesignatedEmergencyEvacuationSite', 'my-list.csv', '--out', 'my-list.yaml']);
 // Step 2 of the page, done by a person: the TODOs filled in.
-example('convert-own-check', 'convert#your-own-list', ['convert', 'disaster/EvacuationSite', 'my-list.yaml', 'my-list.csv', '--check'],
+example('convert-own-check', 'convert#your-own-list', ['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'my-list.yaml', 'my-list.csv', '--check'],
   { before: () => cp(join(INPUTS, 'my-list.filled.yaml'), join(work, 'my-list.yaml')) });
-example('convert-own', 'convert#your-own-list', ['convert', 'disaster/EvacuationSite', 'my-list.yaml', 'my-list.csv', '--out', 'entities.json']);
-example('convert-template', 'convert', ['convert', 'disaster/EvacuationSite', 'csv-template', 'sites.csv', '--out', 'template-entities.json']);
+example('convert-own', 'convert#your-own-list', ['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'my-list.yaml', 'my-list.csv', '--out', 'entities.json']);
+example('convert-template', 'convert', ['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'csv-template', 'sites.csv', '--out', 'template-entities.json']);
 
 // npm run golden: remove the golden files of examples that were renamed or removed.
 if (UPDATE) {

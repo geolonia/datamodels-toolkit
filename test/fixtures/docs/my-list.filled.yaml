@@ -1,7 +1,7 @@
-# my-list.csv to disaster/EvacuationSite, with the TODOs of the first version
+# my-list.csv to disaster/DesignatedEmergencyEvacuationSite, with the TODOs of the first version
 # filled in: step 2 of "Any other CSV" (datamodels.jp/en/toolkit/convert).
 convert:
-  id: "urn:ngsi-ld:EvacuationSite:{localGovernmentCode}-{externalSiteId}"
+  id: "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{localGovernmentCode}-{externalSiteId}"
 fields:
   externalSiteId: { column: 番号 }
   localGovernmentCode: { column: 団体コード, transform: code6 }

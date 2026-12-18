@@ -1,16 +1,16 @@
 # https://datamodels.jp/en/toolkit/convert#your-own-list
-$ datamodels convert disaster/EvacuationSite my-list.yaml my-list.csv --out entities.json
+$ datamodels convert disaster/DesignatedEmergencyEvacuationSite my-list.yaml my-list.csv --out entities.json
 exit: 0
 --- stdout
 
 --- stderr
-my-list.csv: utf-8, 2 row(s), 2 valid EvacuationSite, 0 invalid
+my-list.csv: utf-8, 2 row(s), 2 valid DesignatedEmergencyEvacuationSite, 0 invalid
   repaired 2×: localGovernmentCode: restored the leading zero (e.g. 92011 → 092011)
 --- added entities.json
 [
   {
-    "id": "urn:ngsi-ld:EvacuationSite:092011-1",
-    "type": "EvacuationSite",
+    "id": "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1",
+    "type": "DesignatedEmergencyEvacuationSite",
     "externalSiteId": "1",
     "localGovernmentCode": "092011",
     "name": "中央小学校",
@@ -28,8 +28,8 @@ my-list.csv: utf-8, 2 row(s), 2 valid EvacuationSite, 0 invalid
     "maxCapacity": 1200
   },
   {
-    "id": "urn:ngsi-ld:EvacuationSite:092011-2",
-    "type": "EvacuationSite",
+    "id": "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-2",
+    "type": "DesignatedEmergencyEvacuationSite",
     "externalSiteId": "2",
     "localGovernmentCode": "092011",
     "name": "東小学校",

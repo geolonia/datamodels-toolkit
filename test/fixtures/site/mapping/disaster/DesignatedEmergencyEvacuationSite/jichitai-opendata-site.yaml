@@ -1,4 +1,4 @@
-# Correspondence between EvacuationSite and sheet 03 of the Digital Agency's
+# Correspondence between DesignatedEmergencyEvacuationSite and sheet 03 of the Digital Agency's
 # 自治体標準オープンデータセット (data item definition sheet A).
 standard:
   name:
@@ -13,7 +13,7 @@ standard:
     en: "The master this model represents. Columns are given as the Japanese name (English item name). The address and location columns map as in the JapaneseAddress and Geometry tables (jichitai-opendata-address, jichitai-opendata-location)."
 # How the converter (datamodels convert, geolonia/datamodels-toolkit) names the entities it makes from this list.
 convert:
-  id: "urn:ngsi-ld:EvacuationSite:{localGovernmentCode}-{externalSiteId}"
+  id: "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{localGovernmentCode}-{externalSiteId}"
 fields:
   externalSiteId: { to: ID (identifier), column: ID }
   localGovernmentCode: { to: 全国地方公共団体コード (localGovernmentCode), note: { ja: 一覧を公開する自治体。所在地の自治体は address.localGovernmentCode（所在地_全国地方公共団体コード）, en: "the publishing municipality; the municipality the site lies in is address.localGovernmentCode (所在地_全国地方公共団体コード)" }, column: 全国地方公共団体コード, transform: code6 }

@@ -1,28 +1,28 @@
 # https://datamodels.jp/en/toolkit/convert#your-own-list
-$ datamodels mapping disaster/EvacuationSite my-list.csv --out my-list.yaml
+$ datamodels mapping disaster/DesignatedEmergencyEvacuationSite my-list.csv --out my-list.yaml
 exit: 0
 --- stdout
 
 --- stderr
   3 of 31 attributes and fields have a column; 29 TODO(s)
   columns no row reads: 番号, 団体コード, 施設名
-my-list.csv: utf-8, 7 column(s), mapping written to my-list.yaml. Next: fill in the TODOs, then datamodels convert disaster/EvacuationSite my-list.yaml my-list.csv --check
+my-list.csv: utf-8, 7 column(s), mapping written to my-list.yaml. Next: fill in the TODOs, then datamodels convert disaster/DesignatedEmergencyEvacuationSite my-list.yaml my-list.csv --check
 --- added my-list.yaml
-# my-list.csv から disaster/EvacuationSite（指定緊急避難場所） への対応表。datamodels mapping が書いた下書きです。
+# my-list.csv から disaster/DesignatedEmergencyEvacuationSite（指定緊急避難場所） への対応表。datamodels mapping が書いた下書きです。
 # fields の各行：モデルの属性（address.postalCode は住所の項目）と、その値を取る列。
 #   column     CSV の列名（位置は経度と緯度の 2 列、または GeoJSON の列）
 #   transform  文字をどう値にするか。無ければそのまま（一覧は README）
 #   value      すべての行で同じ値。すべての行に当てはまるときだけ
 # 列が見つからなかった行には TODO とあります。列名を書くか、一覧に無い項目なら行ごと消します。
 # 一覧に無い値は書きません。検証し、直し、すべての行が有効になるまで繰り返します：
-#   datamodels convert disaster/EvacuationSite my-list.yaml my-list.csv --check
+#   datamodels convert disaster/DesignatedEmergencyEvacuationSite my-list.yaml my-list.csv --check
 # それから変換します：
-#   datamodels convert disaster/EvacuationSite my-list.yaml my-list.csv --out entities.json
+#   datamodels convert disaster/DesignatedEmergencyEvacuationSite my-list.yaml my-list.csv --out entities.json
 
 # エンティティの ID：{属性} はその行の属性の値になります。ID は行ごとに違う必要があります。
 convert:
   # TODO：どの属性で行を見分けますか？ 波括弧で書きます。
-  id: "urn:ngsi-ld:EvacuationSite:{TODO}"
+  id: "urn:ngsi-ld:DesignatedEmergencyEvacuationSite:{TODO}"
 
 fields:
   # 必須：どのエンティティにも要ります。
@@ -30,7 +30,7 @@ fields:
   localGovernmentCode: { transform: code6 }  # TODO：どの列？; 候補 団体コード; 避難場所を指定し、一覧を公開する自治体の全国地方公共団体コード（検査数字を含む 6 桁）
   # externalSiteId、nationalShelterId のどれか 1 つは必須です。
   externalSiteId: {}  # TODO：どの列？; 自治体の指定緊急避難場所一覧での ID（自治体の中で一意）。localGovernmentCode と合わせると全国で一意になります。nationalShelterId が無いときは必須です（国土地理院のデータには自治体の ID がありま…
-  nationalShelterId: {}  # TODO：どの列？; 全国共通避難所・避難場所 ID（14 文字。国土地理院の指定緊急避難場所データの「共通 ID」）。このモデルで使えるのは、種別コード 20（指定緊急避難場所）だけです。採番されていなければ省きます。ID の構造と出典は、Evacuatio…
+  nationalShelterId: {}  # TODO：どの列？; 全国共通避難所・避難場所 ID（14 文字。国土地理院の指定緊急避難場所データの「共通 ID」）。このモデルで使えるのは、種別コード 20（指定緊急避難場所）だけです。採番されていなければ省きます。ID の構造と出典は、ShelterOp…
   # 任意。
   nameKana: {}  # TODO：どの列？; 名称のカナ表記（全角カタカナ）
   nameEn: {}  # TODO：どの列？; 名称の英語表記

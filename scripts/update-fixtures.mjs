@@ -8,8 +8,8 @@ import { siteReader, loadTarget, SITE } from '../src/catalog.mjs';
 import { siteModel, catalogMappings } from '../src/mapping.mjs';
 
 export const TARGETS = [
-  ['disaster/EvacuationSite', 'jichitai-opendata-site'],
-  ['disaster/EvacuationSite', 'gsi-emergency-site'],
+  ['disaster/DesignatedEmergencyEvacuationSite', 'jichitai-opendata-site'],
+  ['disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site'],
   ['disaster/DesignatedShelter', 'gsi-designated-shelter'],
   ['facility/AEDLocation', 'jichitai-opendata-aed'],
 ];

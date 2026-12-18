@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // datamodels: tools for the datamodels.jp catalog and the nodes of the web of data models.
 //
-//   datamodels convert disaster/EvacuationSite jichitai-opendata-site 092011_evacuation_space.csv
-//   datamodels convert disaster/EvacuationSite gsi-emergency-site 13101_2.csv --set localGovernmentCode=13101
+//   datamodels convert disaster/DesignatedEmergencyEvacuationSite jichitai-opendata-site 092011_evacuation_space.csv
+//   datamodels convert disaster/DesignatedEmergencyEvacuationSite gsi-emergency-site 13101_2.csv --set localGovernmentCode=13101
 //
 // convert turns a published list (CSV) into entities of a catalog model, using
 // the model's mapping file, and validates every entity against the model's
@@ -13,8 +13,8 @@
 // (encoding, repairs, invalid rows) goes to standard error; the exit code is 1
 // when a row is invalid or a file cannot be read, 2 for a usage error.
 //
-//   datamodels convert disaster/EvacuationSite ./my-list.yaml my-list.csv --check
-//   datamodels convert disaster/EvacuationSite csv-template sites.csv
+//   datamodels convert disaster/DesignatedEmergencyEvacuationSite ./my-list.yaml my-list.csv --check
+//   datamodels convert disaster/DesignatedEmergencyEvacuationSite csv-template sites.csv
 //
 // The mapping may also be a file of your own (a path, or a name ending in
 // .yaml), or csv-template for a CSV with the columns of the model's CSV
@@ -22,7 +22,7 @@
 // nothing and reports what to fix; the exit code is 0 when every checked row
 // is valid.
 //
-//   datamodels mapping disaster/EvacuationSite my-list.csv --out my-list.yaml
+//   datamodels mapping disaster/DesignatedEmergencyEvacuationSite my-list.csv --out my-list.yaml
 //
 // mapping writes a first mapping file for a CSV: a row per attribute, with
 // the column that fits it or a TODO, for a person or an AI agent to finish.
@@ -130,7 +130,7 @@ function program({ onConvert, onMapping, onBuild, onCheck, onInit, onAdd, onRele
   cli.command('convert')
     .description('turn a published list (CSV) into entities of a catalog model, validated against its JSON Schema')
     .usage(USAGES.convert.replace('usage: datamodels convert ', ''))
-    .argument('<subject/Type>', 'the model, as on its page, for example disaster/EvacuationSite')
+    .argument('<subject/Type>', 'the model, as on its page, for example disaster/DesignatedEmergencyEvacuationSite')
     .argument('<mapping>', `one of the model's mapping files, a mapping file of your own (./my-list.yaml), or ${TEMPLATE} for the columns of the model's CSV template`)
     .argument('<file.csv>', 'the list, UTF-8 or Shift_JIS')
     // In the words of the documentation (datamodels.jp/en/toolkit), which has the details and examples.
@@ -146,7 +146,7 @@ function program({ onConvert, onMapping, onBuild, onCheck, onInit, onAdd, onRele
   cli.command('mapping')
     .description('write a first mapping file for your own list (CSV) and a catalog model: a row per attribute with the column that fits it, or a TODO')
     .usage(USAGES.mapping.replace('usage: datamodels mapping ', ''))
-    .argument('<subject/Type>', 'the model, as on its page, for example disaster/EvacuationSite')
+    .argument('<subject/Type>', 'the model, as on its page, for example disaster/DesignatedEmergencyEvacuationSite')
     .argument('<file.csv>', 'the list, UTF-8 or Shift_JIS')
     .option('--out <file.yaml>', 'write to a new file (default: standard output); an existing file is never overwritten', value('--out'))
     .option('--site <URL|dir>', 'where to read the catalog, or a directory laid out like the site', value('--site'), SITE)
@@ -219,7 +219,7 @@ function program({ onConvert, onMapping, onBuild, onCheck, onInit, onAdd, onRele
   cli.command('export')
     .description('write files made from a model for other tools: a CSV template and its Table Schema, a JSON Schema for the structured output of AI models, a PostgreSQL / PostGIS table')
     .usage(USAGES.export.replace('usage: datamodels export ', ''))
-    .argument('<subject/Type>', 'the model, for example disaster/EvacuationSite, or its type IRI')
+    .argument('<subject/Type>', 'the model, for example disaster/DesignatedEmergencyEvacuationSite, or its type IRI')
     .argument('[dir]', "the node; its own model if it has one, else the other node's", '.')
     .requiredOption('--to <adapters>', `one or more of ${ADAPTERS.map((a) => a.name).join(', ')}, comma-separated`, value('--to'))
     .option('--out <dir>', 'where to write the files (default: the current directory)', value('--out'))

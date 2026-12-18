@@ -8,8 +8,8 @@ import { decodeCsv, parseCsv, code6, convertRows, mappingProblems, mappedColumns
 import { siteReader, loadTarget } from '../src/catalog.mjs';
 
 const reader = siteReader(join(import.meta.dirname, 'fixtures', 'site'));
-const site = await loadTarget(reader, 'disaster/EvacuationSite', 'jichitai-opendata-site');
-const gsiSite = await loadTarget(reader, 'disaster/EvacuationSite', 'gsi-emergency-site');
+const site = await loadTarget(reader, 'disaster/DesignatedEmergencyEvacuationSite', 'jichitai-opendata-site');
+const gsiSite = await loadTarget(reader, 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site');
 const shelter = await loadTarget(reader, 'disaster/DesignatedShelter', 'gsi-designated-shelter');
 const aed = await loadTarget(reader, 'facility/AEDLocation', 'jichitai-opendata-aed');
 const mappings = { ...site.mappings, ...gsiSite.mappings, ...shelter.mappings };
@@ -46,11 +46,11 @@ const sheet03 = parseCsv([
   '92011,1,中央小学校,チュウオウショウガッコウ,92011,,栃木県宇都宮市中央本町1-29,栃木県,宇都宮市中央本町1-29,36.55925966,139.8847723,028-635-3043,1,1,1,1,,',
 ].join('\n'));
 
-test('a sheet 03 row becomes a valid EvacuationSite, with every repair reported', () => {
-  const [r] = convertRows(sheet03, site.mapping, { type: 'EvacuationSite', mappings });
+test('a sheet 03 row becomes a valid DesignatedEmergencyEvacuationSite, with every repair reported', () => {
+  const [r] = convertRows(sheet03, site.mapping, { type: 'DesignatedEmergencyEvacuationSite', mappings });
   assert.deepEqual(r.problems, []);
   assert.deepEqual(r.entity, {
-    id: 'urn:ngsi-ld:EvacuationSite:092011-1', type: 'EvacuationSite', externalSiteId: '1', localGovernmentCode: '092011',
+    id: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:092011-1', type: 'DesignatedEmergencyEvacuationSite', externalSiteId: '1', localGovernmentCode: '092011',
     name: '中央小学校', nameKana: 'チュウオウショウガッコウ',
     address: { addressCountry: 'JP', addressRegion: '栃木県', addressText: '栃木県宇都宮市中央本町1-29', localGovernmentCode: '092011' },
     location: { type: 'Point', coordinates: [139.8847723, 36.55925966] },
@@ -64,19 +64,19 @@ test('a sheet 03 row becomes a valid EvacuationSite, with every repair reported'
   ]);
 });
 
-test('a GSI row becomes a valid EvacuationSite; the municipality comes from --set', () => {
+test('a GSI row becomes a valid DesignatedEmergencyEvacuationSite; the municipality comes from --set', () => {
   const rows = parseCsv('NO,共通ID,施設・場所名,住所,洪水,崖崩れ、土石流及び地滑り,高潮,地震,津波,大規模な火事,内水氾濫,火山現象,指定避難所との住所同一,緯度,経度,備考\n28,E1310100002201,番町小学校,東京都千代田区六番町8,1,,1,1,,,1,,1,35.688111802263,139.73407899331,');
-  const [r] = convertRows(rows, gsiSite.mapping, { type: 'EvacuationSite', mappings, set: { localGovernmentCode: '13101' } });
+  const [r] = convertRows(rows, gsiSite.mapping, { type: 'DesignatedEmergencyEvacuationSite', mappings, set: { localGovernmentCode: '13101' } });
   assert.deepEqual(r.problems, []);
   assert.ok(validSite(r.entity), site.errorsText(validSite.errors));
-  assert.equal(r.entity.id, 'urn:ngsi-ld:EvacuationSite:E1310100002201');
+  assert.equal(r.entity.id, 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:E1310100002201');
   assert.equal(r.entity.localGovernmentCode, '131016');
   assert.equal(r.entity.address.localGovernmentCode, undefined, '--set is for the top level only');
   assert.deepEqual(r.entity.hazardTypes, ['flood', 'stormSurge', 'earthquake', 'inlandFlood']);
 });
 
 test('a row without the values the id needs is reported, not guessed', () => {
-  const [r] = convertRows([{ 名称: 'x' }], site.mapping, { type: 'EvacuationSite', mappings });
+  const [r] = convertRows([{ 名称: 'x' }], site.mapping, { type: 'DesignatedEmergencyEvacuationSite', mappings });
   assert.match(r.problems.join(' '), /id: no localGovernmentCode, externalSiteId/);
   assert.equal(r.entity.id, undefined);
 });

@@ -60,7 +60,7 @@ test('an alias has the attributes, requirements and kind of its type, and is not
 });
 
 test('an alias of a type on another site is not compared here', () => {
-  assert.deepEqual(problems(model('Site', {}, { schema: { 'x-alias-of': 'https://datamodels.jp/ns/disaster/EvacuationSite' } })), []);
+  assert.deepEqual(problems(model('Site', {}, { schema: { 'x-alias-of': 'https://datamodels.jp/ns/disaster/DesignatedEmergencyEvacuationSite' } })), []);
 });
 
 test('a subclass uses its parent\'s IRIs and NGSI-LD types and stays as strict; another vocabulary\'s class is checked by its form', () => {
@@ -242,9 +242,9 @@ test('an example id names its type; a Relationship references the declared type,
   patrol.schema.properties.car['x-ngsi'].target = iri('Car');
   patrol.schema.properties.crew['x-ngsi'].target = iri('Car');
   // A target on another site fixes no type here.
-  patrol.schema.properties.site['x-ngsi'].target = 'https://datamodels.jp/ns/disaster/EvacuationSite';
+  patrol.schema.properties.site['x-ngsi'].target = 'https://datamodels.jp/ns/disaster/DesignatedEmergencyEvacuationSite';
   const subjects = [{ name: 'road', version: '0.1.0', models: [
-    withExample(patrol, { id: 'urn:ngsi-ld:Patrol:p1', type: 'Patrol', car: 'urn:ngsi-ld:Car:c2', crew: ['urn:ngsi-ld:Person:x', 'crew-1'], next: 'urn:ngsi-ld:Patrol:p2', site: 'urn:ngsi-ld:EvacuationSite:e1' }),
+    withExample(patrol, { id: 'urn:ngsi-ld:Patrol:p1', type: 'Patrol', car: 'urn:ngsi-ld:Car:c2', crew: ['urn:ngsi-ld:Person:x', 'crew-1'], next: 'urn:ngsi-ld:Patrol:p2', site: 'urn:ngsi-ld:DesignatedEmergencyEvacuationSite:e1' }),
     withExample(model('Car'), { id: 'urn:ngsi-ld:Car:c1', type: 'Car' }),
     withExample(model('Van', {}, { schema: { 'x-alias-of': iri('Car') } }), { id: 'urn:ngsi-ld:Truck:t1', type: 'Van' }),
     withExample(model('Point', {}, { kind: 'value' }), { x: 1 }),

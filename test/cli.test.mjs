@@ -21,18 +21,18 @@ await writeFile(gsi, '﻿NO,共通ID,施設・場所名,住所,洪水,崖崩れ�
   + '29,E1310100002202,試験,東京都千代田区,1,,,,,,,,,北緯35度,139.7,\n');
 
 test('convert writes the valid rows, reports the invalid one and exits with 1', async () => {
-  const r = await datamodels('convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR);
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR);
   assert.equal(r.code, 1, r.stderr);
   const entities = JSON.parse(r.stdout);
-  assert.deepEqual(entities.map((e) => e.id), ['urn:ngsi-ld:EvacuationSite:E1310100002201']);
-  assert.match(r.stderr, /utf-8 \(BOM\), 2 row\(s\), 1 valid EvacuationSite, 1 invalid/);
+  assert.deepEqual(entities.map((e) => e.id), ['urn:ngsi-ld:DesignatedEmergencyEvacuationSite:E1310100002201']);
+  assert.match(r.stderr, /utf-8 \(BOM\), 2 row\(s\), 1 valid DesignatedEmergencyEvacuationSite, 1 invalid/);
   assert.match(r.stderr, /line 3: /);
   assert.match(r.stderr, /repaired 2×: localGovernmentCode: added the check digit/);
 });
 
 test('--normalized writes NGSI-LD normalized entities with the alias context and the core context', async () => {
   const out = join(dir, 'out.json');
-  const r = await datamodels('convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--normalized', '--out', out, '--site', SITE_DIR);
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--normalized', '--out', out, '--site', SITE_DIR);
   assert.equal(r.code, 1);
   assert.equal(r.stdout, '');
   const [e] = JSON.parse(await readFile(out, 'utf8'));
@@ -42,14 +42,14 @@ test('--normalized writes NGSI-LD normalized entities with the alias context and
 });
 
 test('convert: a VocabProperty keeps its wrapper in key-values and becomes a VocabProperty when normalized', async () => {
-  // The fixtures' EvacuationSite with name as a VocabProperty, in a copy of the site.
+  // The fixtures' DesignatedEmergencyEvacuationSite with name as a VocabProperty, in a copy of the site.
   const site = join(dir, 'vocab-site');
   await cp(SITE_DIR, site, { recursive: true });
-  const file = join(site, 'schema', 'disaster', 'EvacuationSite', 'v1.0.0.json');
+  const file = join(site, 'schema', 'disaster', 'DesignatedEmergencyEvacuationSite', 'v1.0.0.json');
   const schema = JSON.parse(await readFile(file, 'utf8'));
   schema.properties.name['x-ngsi'] = { type: 'VocabProperty' };
   await writeFile(file, JSON.stringify(schema));
-  const args = ['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--site', site];
+  const args = ['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--site', site];
   const kv = await datamodels(...args);
   assert.deepEqual(JSON.parse(kv.stdout)[0].name, { vocab: '番町小学校' });
   const normalized = await datamodels(...args, '--normalized');
@@ -85,16 +85,16 @@ test('usage errors exit with 2 and name the problem', async () => {
   for (const [args, message] of [
     [[], /missing command/],
     [['validate'], /unknown command validate/],
-    [['convert', 'disaster/EvacuationSite'], /missing arguments/],
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--set', 'x'], /--set needs attribute=value/],
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--set', 'nothing=x', '--site', SITE_DIR], /--set nothing: not a field that gsi-emergency-site fills/],
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--sit', SITE_DIR], /unknown option --sit/],
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, 'more'], /unexpected arguments: more/],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite'], /missing arguments/],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--set', 'x'], /--set needs attribute=value/],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--set', 'nothing=x', '--site', SITE_DIR], /--set nothing: not a field that gsi-emergency-site fills/],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--sit', SITE_DIR], /unknown option --sit/],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, 'more'], /unexpected arguments: more/],
     // An option's value that is another option, or no value at all.
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--out', '--normalized'], /^--out needs a value\nusage: /],
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--site'], /^--site needs a value\nusage: /],
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--out='], /^--out needs a value\nusage: /],
-    [['convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--site='], /^--site needs a value\nusage: /],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--out', '--normalized'], /^--out needs a value\nusage: /],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--site'], /^--site needs a value\nusage: /],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--out='], /^--out needs a value\nusage: /],
+    [['convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--site='], /^--site needs a value\nusage: /],
   ]) {
     const r = await datamodels(...args);
     assert.equal(r.code, 2, args.join(' '));
@@ -105,10 +105,10 @@ test('usage errors exit with 2 and name the problem', async () => {
 test('an unknown model or mapping, or a site without the files, exits with 1 and says what exists', async () => {
   let r = await datamodels('convert', 'disaster/Nothing', 'x', gsi, '--site', SITE_DIR);
   assert.equal(r.code, 1);
-  assert.match(r.stderr, /no model disaster\/Nothing in the catalog \(has: .*disaster\/EvacuationSite/);
-  r = await datamodels('convert', 'disaster/EvacuationSite', 'x', gsi, '--site', SITE_DIR);
-  assert.match(r.stderr, /disaster\/EvacuationSite has no mapping x \(has: .*gsi-emergency-site/);
-  r = await datamodels('convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--site', dir);
+  assert.match(r.stderr, /no model disaster\/Nothing in the catalog \(has: .*disaster\/DesignatedEmergencyEvacuationSite/);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'x', gsi, '--site', SITE_DIR);
+  assert.match(r.stderr, /disaster\/DesignatedEmergencyEvacuationSite has no mapping x \(has: .*gsi-emergency-site/);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--site', dir);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /catalog\.json: ENOENT/);
 });
@@ -118,7 +118,7 @@ test('the reader refuses URLs outside datamodels.jp', async () => {
 });
 
 test('every fixture model loads: its mapping, the mappings it reaches through via, and the schemas it references', async () => {
-  const t = await loadTarget(siteReader(SITE_DIR), 'disaster/EvacuationSite', 'jichitai-opendata-site');
+  const t = await loadTarget(siteReader(SITE_DIR), 'disaster/DesignatedEmergencyEvacuationSite', 'jichitai-opendata-site');
   assert.deepEqual(Object.keys(t.mappings).sort(), ['common/Geometry/jichitai-opendata-location', 'common/JapaneseAddress/jichitai-opendata-address']);
   assert.equal(typeof t.validate, 'function');
 });
@@ -128,7 +128,7 @@ test('large output through a pipe arrives complete', async () => {
   const rows = Array.from({ length: 3000 }, (_, i) => `${i + 1},E13101${String(i + 1).padStart(5, '0')}201,番町小学校${i + 1},東京都千代田区六番町8,1,,1,1,,,1,,1,35.688111802263,139.73407899331,`);
   const big = join(dir, 'big.csv');
   await writeFile(big, `${head}${rows.join('\n')}\n`);
-  const r = await run(process.execPath, [BIN, 'convert', 'disaster/EvacuationSite', 'gsi-emergency-site', big, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR], { maxBuffer: 64 * 1024 * 1024 });
+  const r = await run(process.execPath, [BIN, 'convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', big, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR], { maxBuffer: 64 * 1024 * 1024 });
   assert.ok(r.stdout.length > 1024 * 1024, `${r.stdout.length} bytes`);
   assert.equal(JSON.parse(r.stdout).length, 3000);
 });
@@ -143,15 +143,15 @@ test('the reader keeps local reads inside the site directory', async () => {
 test('a mapping with an unknown transform stops before the rows, and absent columns are reported', async () => {
   const bad = join(dir, 'bad-site');
   await cp(SITE_DIR, bad, { recursive: true });
-  const file = join(bad, 'mapping', 'disaster', 'EvacuationSite', 'gsi-emergency-site.yaml');
+  const file = join(bad, 'mapping', 'disaster', 'DesignatedEmergencyEvacuationSite', 'gsi-emergency-site.yaml');
   await writeFile(file, (await readFile(file, 'utf8')).replace(/transform: flag\b/, 'transform: flagg'));
-  let r = await datamodels('convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--site', bad);
+  let r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--site', bad);
   assert.equal(r.code, 1);
   assert.match(r.stderr, /the mapping cannot be applied:\n {2}\S+: unknown transform "flagg"/);
   assert.equal(r.stdout, '');
   const short = join(dir, 'short.csv');
   await writeFile(short, 'NO,共通ID,施設・場所名,住所,緯度,経度\n28,E1310100002201,番町小学校,東京都千代田区六番町8,35.688111802263,139.73407899331\n');
-  r = await datamodels('convert', 'disaster/EvacuationSite', 'gsi-emergency-site', short, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR);
+  r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', short, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR);
   assert.equal(r.code, 0, r.stderr);
   assert.match(r.stderr, /not in the file, so left empty: .*洪水/);
   const [e] = JSON.parse(r.stdout);
@@ -160,7 +160,7 @@ test('a mapping with an unknown transform stops before the rows, and absent colu
 });
 
 test('an --out file that cannot be written is one line on standard error, exit code 1', async () => {
-  const r = await datamodels('convert', 'disaster/EvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR, '--out', join(dir, 'no', 'such', 'dir', 'x.json'));
+  const r = await datamodels('convert', 'disaster/DesignatedEmergencyEvacuationSite', 'gsi-emergency-site', gsi, '--set', 'localGovernmentCode=13101', '--site', SITE_DIR, '--out', join(dir, 'no', 'such', 'dir', 'x.json'));
   assert.equal(r.code, 1);
   assert.match(r.stderr, /x\.json: ENOENT\n$/);
   assert.doesNotMatch(r.stderr, /at |node:internal/);

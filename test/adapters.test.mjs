@@ -41,7 +41,7 @@ const siteFetch = async (url) => {
     return { ok: true, status: 200, json: async () => JSON.parse(text) };
   } catch { return { ok: false, status: 404 }; }
 };
-const evacuationSite = await exportModel('disaster/EvacuationSite', ADAPTERS.map((a) => a.name), { index: `${DJ}/catalog.json`, fetch: siteFetch });
+const evacuationSite = await exportModel('disaster/DesignatedEmergencyEvacuationSite', ADAPTERS.map((a) => a.name), { index: `${DJ}/catalog.json`, fetch: siteFetch });
 const file = (r, adapter) => r.files.find((f) => f.adapter === adapter).content;
 
 test('columns: plain values, lists, a geometry, a value type split into its fields', () => {
@@ -49,7 +49,7 @@ test('columns: plain values, lists, a geometry, a value type split into its fiel
   assert.deepEqual([kinds.name, kinds.keywords, kinds.relatedTo, kinds.location, kinds.start], ['scalar', 'list', 'list', 'geometry', 'scalar']);
   assert.deepEqual(columnsOf(model('Task'), context).find((c) => c.name === 'start').value.formats, ['date', 'date-time']);
   assert.throws(() => columnsOf({ type: 'X', schema: { properties: { a: { $ref: `${DJ}/schema/common/Nothing/v1.0.0.json`, 'x-iri': 'x' } } } }, context), /was not read/);
-  assert.equal(snake('EvacuationSite'), 'evacuation_site');
+  assert.equal(snake('DesignatedEmergencyEvacuationSite'), 'designated_emergency_evacuation_site');
   assert.equal(snake('abrMachiazaId'), 'abr_machiaza_id');
   assert.equal(shortTitle('指定緊急避難場所の名称（通称や建物の名前）'), '指定緊急避難場所の名称');
   assert.equal(shortTitle("Name of the site (its common name or the building's name)"), 'Name of the site');
@@ -180,11 +180,11 @@ test('PostGIS: a table with constraints, a GiST index and comments', () => {
 
 test('export: a model of another node, from its catalog.json', async () => {
   assert.equal(evacuationSite.from, `${DJ}/catalog.json`);
-  assert.equal(evacuationSite.typeIri, `${DJ}/ns/disaster/EvacuationSite`);
-  assert.deepEqual(evacuationSite.files.map((f) => f.name), ['EvacuationSite.csv', 'EvacuationSite.tableschema.json', 'EvacuationSite.ai.json', 'EvacuationSite.sql']);
+  assert.equal(evacuationSite.typeIri, `${DJ}/ns/disaster/DesignatedEmergencyEvacuationSite`);
+  assert.deepEqual(evacuationSite.files.map((f) => f.name), ['DesignatedEmergencyEvacuationSite.csv', 'DesignatedEmergencyEvacuationSite.tableschema.json', 'DesignatedEmergencyEvacuationSite.ai.json', 'DesignatedEmergencyEvacuationSite.sql']);
   await assert.rejects(exportModel('disaster/Nothing', ['csv'], { index: `${DJ}/catalog.json`, fetch: siteFetch }), /not a model in https:\/\/datamodels\.jp\/catalog\.json/);
   await assert.rejects(exportModel('common/Geometry', ['csv'], { index: `${DJ}/catalog.json`, fetch: siteFetch }), /a value type/);
-  await assert.rejects(exportModel('disaster/EvacuationSite', ['excel'], { index: `${DJ}/catalog.json`, fetch: siteFetch }), /no adapter excel/);
+  await assert.rejects(exportModel('disaster/DesignatedEmergencyEvacuationSite', ['excel'], { index: `${DJ}/catalog.json`, fetch: siteFetch }), /no adapter excel/);
 });
 
 test('export on the command line: the model of a local node, into --out', async () => {
@@ -237,12 +237,12 @@ test('PostGIS: the SQL of every fixture model loads, and the checks reject a wro
   try {
     const r = psql(`CREATE SCHEMA ${schema}; SET search_path TO ${schema}, public;\n${sqls.join('\n')}`);
     assert.equal(r.status, 0, r.stderr);
-    const ok = psql(`SET search_path TO ${schema}, public; INSERT INTO evacuation_site (id, name, local_government_code, external_site_id, location, hazard_types) VALUES ('urn:ngsi-ld:EvacuationSite:1', '番町小学校', '131016', '1', ST_SetSRID(ST_MakePoint(139.734, 35.688), 4326), ARRAY['flood']);`);
+    const ok = psql(`SET search_path TO ${schema}, public; INSERT INTO designated_emergency_evacuation_site (id, name, local_government_code, external_site_id, location, hazard_types) VALUES ('urn:ngsi-ld:DesignatedEmergencyEvacuationSite:1', '番町小学校', '131016', '1', ST_SetSRID(ST_MakePoint(139.734, 35.688), 4326), ARRAY['flood']);`);
     assert.equal(ok.status, 0, ok.stderr);
-    const wrong = psql(`SET search_path TO ${schema}, public; INSERT INTO evacuation_site (id, name, local_government_code, external_site_id, hazard_types) VALUES ('urn:ngsi-ld:EvacuationSite:2', 'x', '131016', '2', ARRAY['meteor']);`);
-    assert.match(wrong.stderr, /violates check constraint "evacuation_site_hazard_types_check"/);
-    const twice = psql(`SET search_path TO ${schema}, public; INSERT INTO evacuation_site (id, name, local_government_code, external_site_id, hazard_types) VALUES ('urn:ngsi-ld:EvacuationSite:3', 'x', '131016', '3', ARRAY['flood', 'flood']);`);
-    assert.match(twice.stderr, /violates check constraint "evacuation_site_hazard_types_check/);
+    const wrong = psql(`SET search_path TO ${schema}, public; INSERT INTO designated_emergency_evacuation_site (id, name, local_government_code, external_site_id, hazard_types) VALUES ('urn:ngsi-ld:DesignatedEmergencyEvacuationSite:2', 'x', '131016', '2', ARRAY['meteor']);`);
+    assert.match(wrong.stderr, /violates check constraint "designated_emergency_evacuation_site_hazard_types_check"/);
+    const twice = psql(`SET search_path TO ${schema}, public; INSERT INTO designated_emergency_evacuation_site (id, name, local_government_code, external_site_id, hazard_types) VALUES ('urn:ngsi-ld:DesignatedEmergencyEvacuationSite:3', 'x', '131016', '3', ARRAY['flood', 'flood']);`);
+    assert.match(twice.stderr, /violates check constraint "designated_emergency_evacuation_site_hazard_types_check/);
     const lookahead = psql(`SET search_path TO ${schema}, public; INSERT INTO task (id, name, progress, estimated_duration) VALUES ('urn:ngsi-ld:Task:1', 'x', 'completed', 'P');`);
     assert.match(lookahead.stderr, /violates check constraint "task_estimated_duration_check"/);
   } finally {
@@ -282,14 +282,14 @@ test('export: a type IRI of the local node is its own model, not read from anoth
 // the index of the node that minted the IRI first, then the usual one.
 const OTHER = 'https://models.example.net/geo';
 const OTHER_INDEX = `${OTHER}/catalog.json`;
-const HASH_IRI = `${OTHER}/ns/disaster#EvacuationSite`;
+const HASH_IRI = `${OTHER}/ns/disaster#DesignatedEmergencyEvacuationSite`;
 const DJ_INDEX = `${DJ}/catalog.json`;
 const siteCatalog = JSON.parse(await readFile(join(SITE_DIR, 'catalog.json'), 'utf8'));
-/** The fixture catalog as another node under OTHER, with a hash IRI for EvacuationSite. */
+/** The fixture catalog as another node under OTHER, with a hash IRI for DesignatedEmergencyEvacuationSite. */
 const otherCatalog = JSON.parse(JSON.stringify(siteCatalog).replaceAll(DJ, OTHER));
-otherCatalog.models.find((m) => m.type === 'EvacuationSite').typeIri = HASH_IRI;
+otherCatalog.models.find((m) => m.type === 'DesignatedEmergencyEvacuationSite').typeIri = HASH_IRI;
 /** datamodels.jp's catalog with one more entry for the other node's type, such as an alias. */
-const djListing = (more) => ({ ...siteCatalog, models: [...siteCatalog.models, { ...siteCatalog.models.find((m) => m.type === 'EvacuationSite'), typeIri: HASH_IRI, ...more }] });
+const djListing = (more) => ({ ...siteCatalog, models: [...siteCatalog.models, { ...siteCatalog.models.find((m) => m.type === 'DesignatedEmergencyEvacuationSite'), typeIri: HASH_IRI, ...more }] });
 /** fetch for both nodes: `catalogs` by URL (null: not found), the schemas from the fixture; every URL read goes into `seen`. */
 const twoNodes = (catalogs, seen) => async (url) => {
   seen.push(String(url));
@@ -315,7 +315,7 @@ test('export by type IRI: the usual index when the IRI\'s own index cannot be re
   assert.equal(r.from, DJ_INDEX);
   assert.deepEqual(seen.slice(0, 2), [OTHER_INDEX, DJ_INDEX]);
   // Not https, or no /ns/: nothing is derived, only the usual index is read.
-  for (const iri of [HASH_IRI.replace('https:', 'http:'), `${OTHER}/vocab/disaster#EvacuationSite`]) {
+  for (const iri of [HASH_IRI.replace('https:', 'http:'), `${OTHER}/vocab/disaster#DesignatedEmergencyEvacuationSite`]) {
     seen = [];
     await assert.rejects(exportModel(iri, ['csv'], { dir: noNode, fetch: twoNodes({ [OTHER_INDEX]: otherCatalog }, seen) }), { message: `${iri} is not a model in ${DJ_INDEX}` });
     assert.deepEqual(seen, [DJ_INDEX], iri);
@@ -341,7 +341,7 @@ test('export by type IRI with --index: that index only, nothing derived', async 
   assert.ok(!seen.includes(OTHER_INDEX));
   // A datamodels.jp IRI: its own index is the usual one, read once.
   const again = [];
-  const dj = await exportModel(`${DJ}/ns/disaster/EvacuationSite`, ['csv'], { dir: noNode, fetch: twoNodes({}, again) });
+  const dj = await exportModel(`${DJ}/ns/disaster/DesignatedEmergencyEvacuationSite`, ['csv'], { dir: noNode, fetch: twoNodes({}, again) });
   assert.equal(dj.from, DJ_INDEX);
   assert.equal(again.filter((u) => u === DJ_INDEX).length, 1);
 });
@@ -441,11 +441,11 @@ test('a $ref outside the schema/ of a known node is never fetched', async () => 
 
 test('a schema or $ref of another node that redirects out of its schema/ is not followed', async () => {
   const { schemaPrefixes } = await import('../src/adapters/index.mjs');
-  const entry = siteCatalog.models.find((m) => m.type === 'EvacuationSite');
+  const entry = siteCatalog.models.find((m) => m.type === 'DesignatedEmergencyEvacuationSite');
   const away = (from, seen) => async (url, o) => { seen.push(String(url)); return url === from ? new Response(null, { status: 302, headers: { location: 'https://other.example/x.json' } }) : siteFetch(url, o); };
   // export: the model's own schema.
   let seen = [];
-  await assert.rejects(exportModel('disaster/EvacuationSite', ['csv'], { index: DJ_INDEX, fetch: away(entry.schemaUrl, seen) }), new RegExp(`redirects to https://other\\.example/x\\.json, not followed \\(only under ${DJ.replace(/[.]/g, '\\.')}/schema/\\)`));
+  await assert.rejects(exportModel('disaster/DesignatedEmergencyEvacuationSite', ['csv'], { index: DJ_INDEX, fetch: away(entry.schemaUrl, seen) }), new RegExp(`redirects to https://other\\.example/x\\.json, not followed \\(only under ${DJ.replace(/[.]/g, '\\.')}/schema/\\)`));
   assert.ok(!seen.includes('https://other.example/x.json'));
   // readRefs: a $ref under a known node's schema/.
   const good = `${DJ}/schema/common/JapaneseAddress/v1.0.0.json`;
