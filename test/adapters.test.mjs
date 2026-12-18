@@ -445,7 +445,7 @@ test('a schema or $ref of another node that redirects out of its schema/ is not 
   const away = (from, seen) => async (url, o) => { seen.push(String(url)); return url === from ? new Response(null, { status: 302, headers: { location: 'https://other.example/x.json' } }) : siteFetch(url, o); };
   // export: the model's own schema.
   let seen = [];
-  await assert.rejects(exportModel('disaster/DesignatedEmergencyEvacuationSite', ['csv'], { index: DJ_INDEX, fetch: away(entry.schemaUrl, seen) }), new RegExp(`redirects to https://other\\.example/x\\.json, not followed \\(only under ${DJ.replace(/[.]/g, '\\.')}/schema/\\)`));
+  await assert.rejects(exportModel('disaster/DesignatedEmergencyEvacuationSite', ['csv'], { index: DJ_INDEX, fetch: away(entry.schemaUrl, seen) }), new RegExp(`redirects to https://other\\.example/x\\.json, not followed \\(only under ${DJ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/schema/\\)`));
   assert.ok(!seen.includes('https://other.example/x.json'));
   // readRefs: a $ref under a known node's schema/.
   const good = `${DJ}/schema/common/JapaneseAddress/v1.0.0.json`;
