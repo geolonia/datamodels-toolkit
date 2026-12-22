@@ -8,11 +8,15 @@ Entries for the next release wait in [`changes/`](https://github.com/geolonia/da
 
 ## [0.4.7] - 2026-12-22
 
-Normalized examples can show when a value was measured and in which unit: `x-ngsi.observedAt` and `x-ngsi.unitCode` (#189, geolonia/datamodels#375 D11). `init` pins the Action v0.4.6.
+Normalized examples can show when a value was measured and in which unit: `x-ngsi.observedAt` and `x-ngsi.unitCode` (#190, #189, geolonia/datamodels#375 D11). `init` pins the Action v0.4.6.
 
 ### Added
 
 - `x-ngsi.observedAt` and `x-ngsi.unitCode` on an attribute: `toNormalized` (and `convert --normalized`) writes the attribute's NGSI-LD `observedAt` from the date-time attribute it names (such as `dateObserved`) and its `unitCode`, so a normalized example can show a measured value with its time and unit (#189). `datamodels check` checks the hints and that the normalized example carries what they ask for, and `catalog.json` lists both. `observedAtSource()` in `@geolonia/datamodels/ngsi` is the one rule for which time attribute a hint may name.
+
+### Changed
+
+- `datamodels init` writes a workflow pinned to the v0.4.6 release of the Action, and a README whose commands run `npx @geolonia/datamodels@0.4.6`. This repository's README shows that workflow and runs `npx @geolonia/datamodels@0.4.7`, whose `init` writes it.
 
 ## [0.4.6] - 2026-12-18
 
