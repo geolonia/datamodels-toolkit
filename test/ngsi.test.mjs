@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
-import { dateFormats, typedDate, toNormalized, toKeyValues, wrapKeyValues, unwrapKeyValues, attributeProblems, unclosedRings } from '../src/ngsi.mjs';
+import { dateFormats, typedDate, toNormalized, toKeyValues, wrapKeyValues, unwrapKeyValues, attributeProblems, unclosedRings, observedAtSource } from '../src/ngsi.mjs';
 
 const either = { anyOf: [{ type: 'string', format: 'date' }, { type: 'string', format: 'date-time' }] };
 const schema = {
@@ -313,9 +313,16 @@ test('toNormalized: observedAt on every attribute type, unitCode only on a Prope
   assert.deepEqual(toNormalized({ t: 5, v: 1 }, s2).v, { type: 'Property', value: 1 });
 });
 
-test('toNormalized: a time attribute named __proto__ is an own attribute like any other, and the prototype stays (#189)', async () => {
-  const { observedAtSource } = await import('../src/ngsi.mjs');
+// For a moment, Object.prototype has a value that would qualify, so a check
+// that read inherited names would take it; non-enumerable, and removed after.
+function withInherited(name, value, fn) {
+  Object.defineProperty(Object.prototype, name, { value, configurable: true, writable: true, enumerable: false });
+  try { return fn(); } finally { delete Object.prototype[name]; }
+}
+
+test('toNormalized: a time attribute named __proto__ is an own attribute like any other (#189)', () => {
   const at = '2026-07-08T09:10:00+09:00';
+  const before = Object.getOwnPropertyNames(Object.prototype).sort();
   // JSON.parse makes "__proto__" an own key, as a schema or an entity read from a file has it.
   const schema = JSON.parse('{"properties": {"__proto__": {"type": "string", "format": "date-time"}, "v": {"type": "number", "x-ngsi": {"observedAt": "__proto__"}}}}');
   assert.equal(observedAtSource(schema.properties, 'v'), true);
@@ -324,11 +331,23 @@ test('toNormalized: a time attribute named __proto__ is an own attribute like an
   assert.deepEqual(Object.getOwnPropertyDescriptor(out, '__proto__'), { value: { type: 'Property', value: { '@type': 'DateTime', '@value': at } }, enumerable: true, writable: true, configurable: true });
   assert.deepEqual(out.v, { type: 'Property', value: 1, observedAt: at });
   assert.equal(Object.getPrototypeOf(out.v), Object.prototype);
-  // Without its own "__proto__" the entity has no time: the inherited prototype is not read as one.
-  assert.deepEqual(toNormalized({ v: 1 }, schema).v, { type: 'Property', value: 1 });
-  // A schema without its own "__proto__" attribute names nothing.
-  assert.equal(observedAtSource({ v: { 'x-ngsi': { observedAt: '__proto__' } } }, 'v'), false);
-  assert.equal(({}).polluted, undefined);
+  assert.deepEqual(Object.getOwnPropertyNames(Object.prototype).sort(), before);
+});
+
+test('toNormalized: x-ngsi.observedAt reads only own attributes, of the schema and of the entity (#189)', () => {
+  const at = '2026-07-08T09:10:00+09:00';
+  const hinted = { v: { type: 'number', 'x-ngsi': { observedAt: 'inheritedTime' } } };
+  // The schema has no own time attribute: an inherited one that would qualify names nothing.
+  withInherited('inheritedTime', { type: 'string', format: 'date-time' }, () => {
+    assert.equal(observedAtSource(hinted, 'v'), false);
+    assert.deepEqual(toNormalized({ inheritedTime: at, v: 1 }, { properties: hinted }).v, { type: 'Property', value: 1 });
+  });
+  // The schema has the time attribute, the entity does not: an inherited string is no time.
+  const properties = { inheritedTime: { type: 'string', format: 'date-time' }, ...hinted };
+  withInherited('inheritedTime', at, () => {
+    assert.equal(observedAtSource(properties, 'v'), true);
+    assert.deepEqual(toNormalized({ v: 1 }, { properties }).v, { type: 'Property', value: 1 });
+  });
 });
 
 test('toNormalized and check accept the same time attributes for x-ngsi.observedAt (#189)', async () => {

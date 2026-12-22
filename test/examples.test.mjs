@@ -344,6 +344,32 @@ test('x-ngsi.observedAt names a date-time attribute, x-ngsi.unitCode is a unit c
   ]);
 });
 
+// For a moment, Object.prototype has a value that would qualify, so a check
+// that read inherited names would take it; non-enumerable, and removed after.
+async function withInherited(name, value, fn) {
+  Object.defineProperty(Object.prototype, name, { value, configurable: true, writable: true, enumerable: false });
+  try { return await fn(); } finally { delete Object.prototype[name]; }
+}
+
+test('x-ngsi.observedAt in check: an own __proto__ attribute is a time like any other, an inherited name is none (#189)', async () => {
+  const urls = catalogUrls(BASE, { iris: 'hash' });
+  const subject = { name: 'road', version: '0.1.0' };
+  const $id = `${BASE}/schema/road/RoadPatrol/v0.1.0.json`;
+  const S = 'road/RoadPatrol/schema.json';
+  // JSON.parse makes "__proto__" an own key, as a schema read from a file has it.
+  const own = JSON.parse('{"__proto__": {"type": "string", "format": "date-time"}, "level": {"x-ngsi": {"observedAt": "__proto__"}}}');
+  assert.deepEqual(schemaRuleProblems(subject, { type: 'RoadPatrol', kind: 'entity', schema: { $id, properties: { type: { const: 'RoadPatrol' }, ...own } } }, urls), []);
+  const named = (timeName) => ({ type: 'RoadPatrol', kind: 'entity', schema: { $id, properties: { type: { const: 'RoadPatrol' }, level: { 'x-ngsi': { observedAt: timeName } } } } });
+  assert.deepEqual(schemaRuleProblems(subject, named('__proto__'), urls), [`${S}: level: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "__proto__"`]);
+  await withInherited('inheritedTime', { type: 'string', format: 'date-time' }, () => {
+    assert.deepEqual(schemaRuleProblems(subject, named('inheritedTime'), urls), [`${S}: level: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "inheritedTime"`]);
+  });
+  // The normalized example has no own time attribute: an inherited one asks for no observedAt.
+  const p = await withInherited('inheritedTime', { type: 'Property', value: '2026-10-12T09:00:00+09:00' }, () => problemsOf((f) => ({ ...f, schema: { ...f.schema, properties: { ...f.schema.properties,
+    route: { ...f.schema.properties.route, 'x-ngsi': { type: 'Property', observedAt: 'inheritedTime' } } } } })));
+  assert.ok(!p.some((x) => x.includes('observedAt must be')), p.join('\n'));
+});
+
 test('the normalized example carries the observedAt and unitCode that the hints ask for (#189)', async () => {
   const hinted = (f) => ({ ...f, schema: { ...f.schema, properties: { ...f.schema.properties,
     route: { ...f.schema.properties.route, 'x-ngsi': { type: 'Property', observedAt: 'due', unitCode: 'MTR' } },
