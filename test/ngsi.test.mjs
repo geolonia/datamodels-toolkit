@@ -313,6 +313,24 @@ test('toNormalized: observedAt on every attribute type, unitCode only on a Prope
   assert.deepEqual(toNormalized({ t: 5, v: 1 }, s2).v, { type: 'Property', value: 1 });
 });
 
+test('toNormalized: a time attribute named __proto__ is an own attribute like any other, and the prototype stays (#189)', async () => {
+  const { observedAtSource } = await import('../src/ngsi.mjs');
+  const at = '2026-07-08T09:10:00+09:00';
+  // JSON.parse makes "__proto__" an own key, as a schema or an entity read from a file has it.
+  const schema = JSON.parse('{"properties": {"__proto__": {"type": "string", "format": "date-time"}, "v": {"type": "number", "x-ngsi": {"observedAt": "__proto__"}}}}');
+  assert.equal(observedAtSource(schema.properties, 'v'), true);
+  const out = toNormalized(JSON.parse(`{"__proto__": "${at}", "v": 1}`), schema);
+  assert.equal(Object.getPrototypeOf(out), Object.prototype);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(out, '__proto__'), { value: { type: 'Property', value: { '@type': 'DateTime', '@value': at } }, enumerable: true, writable: true, configurable: true });
+  assert.deepEqual(out.v, { type: 'Property', value: 1, observedAt: at });
+  assert.equal(Object.getPrototypeOf(out.v), Object.prototype);
+  // Without its own "__proto__" the entity has no time: the inherited prototype is not read as one.
+  assert.deepEqual(toNormalized({ v: 1 }, schema).v, { type: 'Property', value: 1 });
+  // A schema without its own "__proto__" attribute names nothing.
+  assert.equal(observedAtSource({ v: { 'x-ngsi': { observedAt: '__proto__' } } }, 'v'), false);
+  assert.equal(({}).polluted, undefined);
+});
+
 test('toNormalized and check accept the same time attributes for x-ngsi.observedAt (#189)', async () => {
   const { observedAtSource } = await import('../src/ngsi.mjs');
   const at = '2026-07-08T09:10:00+09:00';
