@@ -8,9 +8,10 @@
   "Data model node (datamodels.jp)" in `action.yml`, and the agent skill in
   `skills/datamodels/`.
 - **Repository**: https://github.com/geolonia/datamodels-toolkit
-- **Version binding**: commit `b4705a4bdec53b601b828c84347cb7dbaf2b0c24` on
-  `main` (2026-12-18), tagged `v0.4.6`. The revisions before were bound to
-  commit `1ab24cd` (2026-11-26, tagged `v0.4.5`), commit `c17a11a`
+- **Version binding**: commit `3b83bc3c99607562b8a4ba89e8b6219a269bae6f` on
+  `main` (2026-12-22), tagged `v0.4.7`. The revisions before were bound to
+  commit `b4705a4` (2026-12-18, tagged `v0.4.6`), commit `1ab24cd`
+  (2026-11-26, tagged `v0.4.5`), commit `c17a11a`
   (2026-11-23, tagged `v0.4.4`) and commit `42022cd`
   (2026-11-23, tagged `v0.4.3`); the first revision was bound to commit
   `4d88e4e` (2026-10-15: release `v0.3.16` plus one commit that only changes
@@ -21,8 +22,8 @@
   Kastl, on 2026-10-17, who accepted every proposed answer of the 24 questions
   of the first draft in one batch. Revised on 2026-11-23 for issue #144 (see
   Revisions); the maintainer answered its three questions the same day.
-  Re-bound to `v0.4.4` and to `v0.4.5` on 2026-11-26, and to `v0.4.6` on
-  2026-12-18 (see Revisions).
+  Re-bound to `v0.4.4` and to `v0.4.5` on 2026-11-26, to `v0.4.6` on
+  2026-12-18 and to `v0.4.7` on 2026-12-22 (see Revisions).
 - **Generation metadata**: produced with AI assistance. Model/agent: Claude
   Opus 5.5 (`claude-opus-5-5`) in Claude Code; effort: session default.
   Skills used: the Alpha-Omega `threat-model` plugin, version 1.2.1 at commit
@@ -46,7 +47,11 @@
   The 2026-12-18 re-binding to `v0.4.6` used the same model and plugin pin,
   without an interview; it read `git diff v0.4.5 v0.4.6` and `CHANGELOG.md` 0.4.6
   and checked that no file:line citation in this model moved.
-- **Revisions**: 2026-12-18, re-bound to `v0.4.6`: the examples, help and agent skill use the renamed datamodels.jp models (`disaster/DesignatedEmergencyEvacuationSite`, `disaster/ShelterOperation`; #184, geolonia/datamodels#387), `init` pins the Action `v0.4.5`, and CI cancels superseded pull-request runs (#182). No component, trust boundary, property or disclaimer changes, and no cited line moves; no row changes.
+  The 2026-12-22 re-binding to `v0.4.7` did the same with `git diff v0.4.6 v0.4.7`
+  and `CHANGELOG.md` 0.4.7, and checked `P-NGSI-PROTO-AS-DATA` against the new
+  `observedAtSource` in `src/ngsi.mjs` and its tests in `test/ngsi.test.mjs`.
+- **Revisions**: 2026-12-22, re-bound to `v0.4.7`: `toNormalized` writes an attribute's `observedAt` and `unitCode` from the `x-ngsi.observedAt` and `x-ngsi.unitCode` hints in a model's schema, `check` checks the hints and the normalized examples, and `catalog.json` lists them (#189, #190); `init` pins the Action `v0.4.6` (#191). The hints are catalog data like the rest of a schema: they name another attribute of the same schema, found with `Object.hasOwn`, so a hint that names `__proto__` or `constructor` is ignored and `P-NGSI-PROTO-AS-DATA` holds; nothing is fetched or written. No component, trust boundary, property or disclaimer changes, and no cited line moves; no row changes.
+  2026-12-18, re-bound to `v0.4.6`: the examples, help and agent skill use the renamed datamodels.jp models (`disaster/DesignatedEmergencyEvacuationSite`, `disaster/ShelterOperation`; #184, geolonia/datamodels#387), `init` pins the Action `v0.4.5`, and CI cancels superseded pull-request runs (#182). No component, trust boundary, property or disclaimer changes, and no cited line moves; no row changes.
   2026-11-26, re-bound to `v0.4.5`: the GeonicDB adapter sends the ISO 8601 duration `pattern` again, and the bodies need GeonicDB v0.29.0 or later (#172, geolonia/geonicdb#4180). `D-GEONICDB-BODY-NOT-THE-SCHEMA` no longer lists the duration pattern among the rules left out; no property changes.
   2026-11-26, re-bound to `v0.4.4` (§1.16 trigger): the security release 0.4.4 makes `export --to geonicdb` read a model's context and the contexts it imports only under that catalog's `/context/`, redirects included (geolonia/datamodels-toolkit#167, #168). The §1.7 row and the `remote-reads` matrix row now state that rule without the 0.4.3 clauses, and the §1.16 trigger is removed; no property changes.
   2026-11-23, for geolonia/datamodels-toolkit#167, on `main` after the `v0.4.3` binding: the §1.7 row and the `remote-reads` matrix row stated the rule for the next release and kept what 0.4.3 did.
