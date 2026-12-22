@@ -234,6 +234,21 @@ export function unclosedRings(value, options = {}) {
 }
 
 /**
+ * Whether the x-ngsi.observedAt hint of attribute `name` in `properties` (a
+ * schema's properties) names a time it can take: another attribute, not id,
+ * type or @context, that is one Property of "type": "string" with
+ * "format": "date-time". toNormalized and datamodels check use this one rule.
+ */
+export function observedAtSource(properties, name) {
+  const timeName = properties?.[name]?.['x-ngsi']?.observedAt;
+  if (typeof timeName !== 'string' || timeName === name || ['id', 'type', '@context'].includes(timeName) || !Object.hasOwn(properties, timeName)) return false;
+  const time = properties[timeName];
+  const ngsi = time?.['x-ngsi'] ?? {};
+  // The attribute's own format, not one under items or anyOf (which dateFormats also reads), and no date alternative.
+  return time?.type === 'string' && time.format === 'date-time' && dateFormats(time).join() === 'date-time' && !ngsi.multi && (ngsi.type ?? 'Property') === 'Property';
+}
+
+/**
  * Normalized form of a key-values entity, for a model's JSON Schema: each
  * attribute takes the NGSI-LD type the schema declares (x-ngsi.type),
  * date and date-time Properties become typed Date and DateTime values
@@ -242,6 +257,14 @@ export function unclosedRings(value, options = {}) {
  * multi-valued attribute gets a datasetId (urn:ngsi-ld:dataset:<attribute>:<n>,
  * the form the catalog's examples use). An attribute the schema does not
  * declare becomes a Property.
+ *
+ * Two hints in x-ngsi add NGSI-LD sub-attributes (geolonia/datamodels-toolkit#189):
+ * `observedAt` names the date-time attribute of the same entity that holds
+ * the time of a measured value (dateObserved, timestamp); when the entity has
+ * it, its value becomes the attribute's observedAt. `unitCode` (a UN/CEFACT
+ * common code such as MTR) is written onto a Property as it is. The time
+ * attribute stays an attribute of its own, and toKeyValues drops both, so
+ * key-values form is the same after a round trip.
  */
 export function toNormalized(keyValues, schema, context) {
   const out = context ? { '@context': context } : {};
@@ -251,12 +274,20 @@ export function toNormalized(keyValues, schema, context) {
     if (k === 'id' || k === 'type') { out[k] = v; continue; }
     const prop = Object.hasOwn(props, k) ? props[k] : {};
     const ngsi = prop['x-ngsi'] ?? {};
+    // The rule check applies too: convert does not run check's schema rules first.
+    const timeName = observedAtSource(props, k) ? ngsi.observedAt : undefined;
+    const time = timeName !== undefined && Object.hasOwn(keyValues, timeName) && typeof keyValues[timeName] === 'string' ? keyValues[timeName] : undefined;
+    const subAttributes = (attr) => ({
+      ...attr,
+      ...(time !== undefined ? { observedAt: time } : {}),
+      ...(attr.type === 'Property' && typeof ngsi.unitCode === 'string' ? { unitCode: ngsi.unitCode } : {}),
+    });
     const one = (value) => {
-      if (ngsi.type === 'Relationship') return { type: 'Relationship', object: value };
-      if (ngsi.type === 'GeoProperty') return { type: 'GeoProperty', value };
+      if (ngsi.type === 'Relationship') return subAttributes({ type: 'Relationship', object: value });
+      if (ngsi.type === 'GeoProperty') return subAttributes({ type: 'GeoProperty', value });
       // Key-values carries the wrapper ({"json": ...}); take its content.
-      if (Object.hasOwn(WRAPPED, ngsi.type ?? '')) return { type: ngsi.type, [WRAPPED[ngsi.type]]: unwrapOne(k, ngsi.type, value) };
-      return { type: 'Property', value: typedDate(value, dateFormats(prop)) };
+      if (Object.hasOwn(WRAPPED, ngsi.type ?? '')) return subAttributes({ type: ngsi.type, [WRAPPED[ngsi.type]]: unwrapOne(k, ngsi.type, value) });
+      return subAttributes({ type: 'Property', value: typedDate(value, dateFormats(prop)) });
     };
     if (ngsi.multi && Array.isArray(v)) setOwn(out, k, v.map((item, i) => ({ ...one(item), datasetId: `urn:ngsi-ld:dataset:${k}:${i + 1}` })));
     else setOwn(out, k, one(v));
