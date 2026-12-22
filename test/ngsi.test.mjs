@@ -320,6 +320,8 @@ test('toNormalized and check accept the same time attributes for x-ngsi.observed
     ok: { type: 'string', format: 'date-time' },
     nullable: { type: ['string', 'null'], format: 'date-time' },
     dateOrTime: { type: 'string', anyOf: [{ format: 'date' }, { format: 'date-time' }] },
+    timeInAnyOf: { type: 'string', anyOf: [{ format: 'date-time' }] },
+    timeInItems: { type: 'string', items: { format: 'date-time' } },
     multi: { type: 'string', format: 'date-time', 'x-ngsi': { multi: true } },
     rel: { type: 'string', format: 'date-time', 'x-ngsi': { type: 'Relationship' } },
   };

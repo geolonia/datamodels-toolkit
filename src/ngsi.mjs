@@ -244,7 +244,8 @@ export function observedAtSource(properties, name) {
   if (typeof timeName !== 'string' || timeName === name || ['id', 'type', '@context'].includes(timeName) || !Object.hasOwn(properties, timeName)) return false;
   const time = properties[timeName];
   const ngsi = time?.['x-ngsi'] ?? {};
-  return time?.type === 'string' && dateFormats(time).join() === 'date-time' && !ngsi.multi && (ngsi.type ?? 'Property') === 'Property';
+  // The attribute's own format, not one under items or anyOf (which dateFormats also reads), and no date alternative.
+  return time?.type === 'string' && time.format === 'date-time' && dateFormats(time).join() === 'date-time' && !ngsi.multi && (ngsi.type ?? 'Property') === 'Property';
 }
 
 /**
