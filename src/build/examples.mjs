@@ -3,12 +3,15 @@
 // geolonia/datamodels#226), with the node's URLs instead of datamodels.jp's.
 //
 //   - schema.json: the type's const, $id and x-version fit the folder and the
-//     subject, and every x-ngsi.type is an NGSI-LD attribute type.
+//     subject, every x-ngsi.type is an NGSI-LD attribute type, and an
+//     x-ngsi.observedAt or x-ngsi.unitCode hint names a date-time attribute
+//     or a unit code.
 //   - example.json validates with its languageMap, json and vocab wrappers removed, also
 //     with the @context that data may carry, and its polygons close.
 //   - example-normalized.jsonld, when there is one, follows the NGSI-LD rules:
 //     the attribute types of the schema, typed dates, the same id and vocab
-//     values as example.json, and a key-values form that validates.
+//     values as example.json, the observedAt and unitCode the hints ask for,
+//     and a key-values form that validates.
 //   - A JSON-LD processor expands it: every attribute to its IRI, the type to
 //     the model's IRI, and nothing is lost on the way back (compaction). A
 //     value type is tried inside an entity, and the vocabulary must expand too.
@@ -16,7 +19,7 @@ import jsonld from 'jsonld';
 import { readFileSync } from 'node:fs';
 import { attributesOf } from './urls.mjs';
 import { buildVocabulary } from './vocab.mjs';
-import { NGSI_TYPES, toKeyValues, unwrapKeyValues, attributeProblems, unclosedRings } from '../ngsi.mjs';
+import { NGSI_TYPES, toKeyValues, unwrapKeyValues, attributeProblems, unclosedRings, dateFormats } from '../ngsi.mjs';
 
 export const CORE_CONTEXT_URL = 'https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld';
 const CORE_DOCUMENT = JSON.parse(readFileSync(new URL('./ngsi-ld-core-context-v1.8.jsonld', import.meta.url), 'utf8'));
@@ -74,6 +77,62 @@ export function schemaRuleProblems(subject, model, urls) {
     if (type === 'LanguageProperty' && !(multi ? prop.type === 'array' && isLanguageMapSchema(prop.items) : isLanguageMapSchema(prop))) {
       out.push(`${where}: ${name}: a LanguageProperty describes its language map: "type": "object" with string values (additionalProperties or patternProperties of "type": "string")${multi ? ', as the items of a "type": "array" (x-ngsi.multi)' : ''}`);
     }
+    out.push(...subAttributeHintProblems(model, name, prop).map((p) => `${where}: ${name}: ${p}`));
+  }
+  return out;
+}
+
+// A UN/CEFACT common code (Recommendation 20), as NGSI-LD's unitCode takes it: MTR, CEL, KMH.
+const UNIT_CODE = /^[A-Z0-9]{2,3}$/;
+
+/**
+ * The problems of an attribute's x-ngsi.observedAt and x-ngsi.unitCode hints
+ * (see toNormalized). observedAt names another attribute of the same entity
+ * that holds one date-time; unitCode belongs to a Property. A value type has
+ * no NGSI-LD attributes, so it takes neither.
+ */
+function subAttributeHintProblems(model, name, prop) {
+  const ngsi = prop?.['x-ngsi'] ?? {};
+  const out = [];
+  const hasTime = Object.hasOwn(ngsi, 'observedAt');
+  const hasUnit = Object.hasOwn(ngsi, 'unitCode');
+  if ((hasTime || hasUnit) && model.kind !== 'entity') return ['x-ngsi.observedAt and x-ngsi.unitCode are for the attributes of an entity, not the members of a value type'];
+  if (hasTime) {
+    const timeName = ngsi.observedAt;
+    const timeProp = typeof timeName === 'string' && timeName !== name ? model.schema.properties?.[timeName] : undefined;
+    if (typeof timeName !== 'string' || timeName === name || !Object.hasOwn(model.schema.properties ?? {}, timeName) || ['id', 'type', '@context'].includes(timeName)) {
+      out.push(`x-ngsi.observedAt must name another attribute of this schema that holds the time, got ${JSON.stringify(timeName)}`);
+    } else if (timeProp?.type !== 'string' || dateFormats(timeProp).join() !== 'date-time' || timeProp?.['x-ngsi']?.multi) {
+      out.push(`x-ngsi.observedAt names ${timeName}, which must be one "type": "string" with "format": "date-time"`);
+    }
+  }
+  if (hasUnit) {
+    if ((ngsi.type ?? 'Property') !== 'Property') out.push(`x-ngsi.unitCode belongs to a Property, not a ${ngsi.type}`);
+    if (typeof ngsi.unitCode !== 'string' || !UNIT_CODE.test(ngsi.unitCode)) out.push(`x-ngsi.unitCode must be a UN/CEFACT common code such as "MTR", got ${JSON.stringify(ngsi.unitCode)}`);
+  }
+  return out;
+}
+
+/**
+ * The problems of the sub-attributes that a normalized example must carry
+ * because of x-ngsi.observedAt and x-ngsi.unitCode: the observedAt of an
+ * attribute is the time its observedAt names, when the example has that
+ * attribute, and a Property carries the unitCode. These are what
+ * toNormalized writes.
+ */
+function subAttributeProblems(norm, attrs) {
+  const out = [];
+  const plainValue = (attr) => (isObject(attr?.value) && Object.hasOwn(attr.value, '@value') ? attr.value['@value'] : attr?.value);
+  for (const [name, prop] of attrs) {
+    const ngsi = prop?.['x-ngsi'] ?? {};
+    if (!Object.hasOwn(norm, name)) continue;
+    const timeAttr = typeof ngsi.observedAt === 'string' && Object.hasOwn(norm, ngsi.observedAt) ? norm[ngsi.observedAt] : undefined;
+    const time = Array.isArray(timeAttr) ? undefined : plainValue(timeAttr);
+    for (const inst of [norm[name]].flat()) {
+      if (!isObject(inst)) continue;
+      if (typeof time === 'string' && inst.observedAt !== time) out.push({ attribute: name, problem: `observedAt must be ${JSON.stringify(time)}, the value of ${ngsi.observedAt} (x-ngsi.observedAt)` });
+      if (typeof ngsi.unitCode === 'string' && inst.type === 'Property' && inst.unitCode !== ngsi.unitCode) out.push({ attribute: name, problem: `unitCode must be ${JSON.stringify(ngsi.unitCode)} (x-ngsi.unitCode)` });
+    }
   }
   return out;
 }
@@ -117,6 +176,7 @@ export function exampleProblems(subject, model, { urls, validate, errorsText }) 
     // A date or date-time value carries its NGSI-LD type, and the type fits the value.
     else if (p.rule === 'date') problems.push(`${a}: the value must be { "@type": "${p.expected['@type']}", "@value": ${JSON.stringify(p.expected['@value'])} }`);
   }
+  for (const p of subAttributeProblems(norm, attrs)) problems.push(`${f}: attribute "${p.attribute}": ${p.problem}`);
   const multi = new Set(attrs.filter(([, p]) => p?.['x-ngsi']?.multi).map(([n]) => n));
   let projected;
   try { projected = toKeyValues(norm, { multi }); } catch (e) { return [...problems, `${f}: ${e.message}`]; }

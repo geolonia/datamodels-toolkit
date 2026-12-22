@@ -317,3 +317,61 @@ test('a multi-valued LanguageProperty is an array of language maps', async () =>
   assert.deepEqual(unwrapKeyValues({ label: [{ languageMap: { ja: 'a' } }] }, schema), { label: [{ ja: 'a' }] });
   assert.deepEqual(wrapKeyValues({ label: [{ ja: 'a' }] }, schema), { label: [{ languageMap: { ja: 'a' } }] });
 });
+
+test('x-ngsi.observedAt names a date-time attribute, x-ngsi.unitCode is a unit code of a Property (#189)', () => {
+  const urls = catalogUrls(BASE, { iris: 'hash' });
+  const subject = { name: 'road', version: '0.1.0' };
+  const $id = `${BASE}/schema/road/RoadPatrol/v0.1.0.json`;
+  const model = (props, kind = 'entity') => ({ type: 'RoadPatrol', kind, schema: { $id, properties: { ...(kind === 'entity' ? { type: { const: 'RoadPatrol' } } : {}), due: { type: 'string', format: 'date-time' }, day: { type: 'string', format: 'date' }, ...props } } });
+  const S = 'road/RoadPatrol/schema.json';
+  assert.deepEqual(schemaRuleProblems(subject, model({ level: { 'x-ngsi': { type: 'Property', observedAt: 'due', unitCode: 'MTR' } }, area: { 'x-ngsi': { type: 'GeoProperty', observedAt: 'due' } } }), urls), []);
+  assert.deepEqual(schemaRuleProblems(subject, model({
+    a: { 'x-ngsi': { observedAt: 'nothing' } },
+    b: { 'x-ngsi': { observedAt: 'b' } },
+    c: { 'x-ngsi': { observedAt: 'day' } },
+    d: { 'x-ngsi': { observedAt: 'id', unitCode: 'metre' } },
+    e: { 'x-ngsi': { type: 'Relationship', unitCode: 'MTR' } },
+  }), urls), [
+    `${S}: a: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "nothing"`,
+    `${S}: b: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "b"`,
+    `${S}: c: x-ngsi.observedAt names day, which must be one "type": "string" with "format": "date-time"`,
+    `${S}: d: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "id"`,
+    `${S}: d: x-ngsi.unitCode must be a UN/CEFACT common code such as "MTR", got "metre"`,
+    `${S}: e: x-ngsi.unitCode belongs to a Property, not a Relationship`,
+  ]);
+  assert.deepEqual(schemaRuleProblems(subject, model({ level: { 'x-ngsi': { unitCode: 'MTR' } } }, 'value'), urls), [
+    `${S}: level: x-ngsi.observedAt and x-ngsi.unitCode are for the attributes of an entity, not the members of a value type`,
+  ]);
+});
+
+test('the normalized example carries the observedAt and unitCode that the hints ask for (#189)', async () => {
+  const hinted = (f) => ({ ...f, schema: { ...f.schema, properties: { ...f.schema.properties,
+    route: { ...f.schema.properties.route, 'x-ngsi': { type: 'Property', observedAt: 'due', unitCode: 'MTR' } },
+    area: { ...f.schema.properties.area, 'x-ngsi': { type: 'GeoProperty', observedAt: 'due' } },
+  } } });
+  assert.deepEqual(await problemsOf((f) => {
+    const g = hinted(f);
+    return { ...g, norm: { ...g.norm, route: { ...g.norm.route, observedAt: '2026-10-12T09:00:00+09:00', unitCode: 'MTR' }, area: { ...g.norm.area, observedAt: '2026-10-12T09:00:00+09:00' } } };
+  }), []);
+  assert.deepEqual(await problemsOf((f) => {
+    const g = hinted(f);
+    return { ...g, norm: { ...g.norm, area: { ...g.norm.area, observedAt: '2026-10-12T10:00:00+09:00' } } };
+  }), [
+    `${N}: attribute "route": observedAt must be "2026-10-12T09:00:00+09:00", the value of due (x-ngsi.observedAt)`,
+    `${N}: attribute "route": unitCode must be "MTR" (x-ngsi.unitCode)`,
+    `${N}: attribute "area": observedAt must be "2026-10-12T09:00:00+09:00", the value of due (x-ngsi.observedAt)`,
+  ]);
+});
+
+test('catalog.json lists where a measured value takes its observedAt, and its unit (#189)', async () => {
+  const { attributeEntries } = await import('../src/build/entries.mjs');
+  const urls = catalogUrls(BASE, { iris: 'hash' });
+  const model = { type: 'RoadPatrol', kind: 'entity', catalog: { attributes: { due: { en: 'Due' }, level: { en: 'Level' } } }, schema: { properties: {
+    due: { type: 'string', format: 'date-time', 'x-iri': `${BASE}/ns/road#due` },
+    level: { type: 'number', 'x-iri': `${BASE}/ns/road#level`, 'x-ngsi': { type: 'Property', observedAt: 'due', unitCode: 'MTR' } },
+  } } };
+  const [due, level] = attributeEntries(model, { urls, languages: ['en'] });
+  assert.equal(level.observedAt, 'due');
+  assert.equal(level.unitCode, 'MTR');
+  assert.ok(!('observedAt' in due) && !('unitCode' in due));
+});

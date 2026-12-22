@@ -40,6 +40,9 @@ export function attributeEntries(model, { urls, languages = ['ja', 'en'] }) {
       ...(valueModel(prop.$ref) ? { valueModel: valueModel(prop.$ref) } : {}),
       ...(ngsi.target ? { target: ngsi.target } : {}),
       ...(ngsi.multi ? { multi: true } : {}),
+      // The hints of toNormalized: where a measured value takes its observedAt, and its unit.
+      ...(typeof ngsi.observedAt === 'string' ? { observedAt: ngsi.observedAt } : {}),
+      ...(typeof ngsi.unitCode === 'string' ? { unitCode: ngsi.unitCode } : {}),
       required: required.has(name),
       description: Object.fromEntries(languages.map((l) => [l, description[l]])),
     };

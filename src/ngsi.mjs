@@ -242,6 +242,14 @@ export function unclosedRings(value, options = {}) {
  * multi-valued attribute gets a datasetId (urn:ngsi-ld:dataset:<attribute>:<n>,
  * the form the catalog's examples use). An attribute the schema does not
  * declare becomes a Property.
+ *
+ * Two hints in x-ngsi add NGSI-LD sub-attributes (geolonia/datamodels-toolkit#189):
+ * `observedAt` names the date-time attribute of the same entity that holds
+ * the time of a measured value (dateObserved, timestamp); when the entity has
+ * it, its value becomes the attribute's observedAt. `unitCode` (a UN/CEFACT
+ * common code such as MTR) is written onto a Property as it is. The time
+ * attribute stays an attribute of its own, and toKeyValues drops both, so
+ * key-values form is the same after a round trip.
  */
 export function toNormalized(keyValues, schema, context) {
   const out = context ? { '@context': context } : {};
@@ -251,12 +259,19 @@ export function toNormalized(keyValues, schema, context) {
     if (k === 'id' || k === 'type') { out[k] = v; continue; }
     const prop = Object.hasOwn(props, k) ? props[k] : {};
     const ngsi = prop['x-ngsi'] ?? {};
+    const timeName = typeof ngsi.observedAt === 'string' ? ngsi.observedAt : undefined;
+    const time = timeName !== undefined && Object.hasOwn(keyValues, timeName) && typeof keyValues[timeName] === 'string' ? keyValues[timeName] : undefined;
+    const subAttributes = (attr) => ({
+      ...attr,
+      ...(time !== undefined ? { observedAt: time } : {}),
+      ...(attr.type === 'Property' && typeof ngsi.unitCode === 'string' ? { unitCode: ngsi.unitCode } : {}),
+    });
     const one = (value) => {
-      if (ngsi.type === 'Relationship') return { type: 'Relationship', object: value };
-      if (ngsi.type === 'GeoProperty') return { type: 'GeoProperty', value };
+      if (ngsi.type === 'Relationship') return subAttributes({ type: 'Relationship', object: value });
+      if (ngsi.type === 'GeoProperty') return subAttributes({ type: 'GeoProperty', value });
       // Key-values carries the wrapper ({"json": ...}); take its content.
-      if (Object.hasOwn(WRAPPED, ngsi.type ?? '')) return { type: ngsi.type, [WRAPPED[ngsi.type]]: unwrapOne(k, ngsi.type, value) };
-      return { type: 'Property', value: typedDate(value, dateFormats(prop)) };
+      if (Object.hasOwn(WRAPPED, ngsi.type ?? '')) return subAttributes({ type: ngsi.type, [WRAPPED[ngsi.type]]: unwrapOne(k, ngsi.type, value) });
+      return subAttributes({ type: 'Property', value: typedDate(value, dateFormats(prop)) });
     };
     if (ngsi.multi && Array.isArray(v)) setOwn(out, k, v.map((item, i) => ({ ...one(item), datasetId: `urn:ngsi-ld:dataset:${k}:${i + 1}` })));
     else setOwn(out, k, one(v));

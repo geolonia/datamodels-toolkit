@@ -252,3 +252,30 @@ test('unclosedRings with a limit stays fast on many rings under a long key', () 
   assert.equal(paths.length, 10);
   assert.ok(performance.now() - start < 500, 'a limited call must not format every path');
 });
+
+test('toNormalized: x-ngsi.observedAt and x-ngsi.unitCode add the sub-attributes, and key-values survives the round trip (#189)', () => {
+  const schema = { properties: {
+    dateObserved: { type: 'string', format: 'date-time' },
+    waterLevel: { type: 'number', 'x-ngsi': { type: 'Property', observedAt: 'dateObserved', unitCode: 'MTR' } },
+    location: { type: 'object', 'x-ngsi': { type: 'GeoProperty', observedAt: 'dateObserved' } },
+    readings: { type: 'array', 'x-ngsi': { type: 'Property', multi: true, observedAt: 'dateObserved', unitCode: 'MTR' } },
+    name: { type: 'string', 'x-ngsi': { type: 'Property' } },
+  } };
+  const kv = { id: 'urn:ngsi-ld:Gauge:1', type: 'Gauge', name: 'A', waterLevel: 3.12, location: { type: 'Point', coordinates: [139.7, 35.7] }, readings: [1, 2], dateObserved: '2026-07-08T09:10:00+09:00' };
+  const out = toNormalized(kv, schema);
+  const at = '2026-07-08T09:10:00+09:00';
+  assert.deepEqual(out.waterLevel, { type: 'Property', value: 3.12, observedAt: at, unitCode: 'MTR' });
+  // observedAt fits any attribute type; unitCode only a Property.
+  assert.deepEqual(out.location, { type: 'GeoProperty', value: { type: 'Point', coordinates: [139.7, 35.7] }, observedAt: at });
+  assert.deepEqual(out.readings, [
+    { type: 'Property', value: 1, observedAt: at, unitCode: 'MTR', datasetId: 'urn:ngsi-ld:dataset:readings:1' },
+    { type: 'Property', value: 2, observedAt: at, unitCode: 'MTR', datasetId: 'urn:ngsi-ld:dataset:readings:2' },
+  ]);
+  // The time stays an attribute of its own, and an attribute without hints gets nothing.
+  assert.deepEqual(out.dateObserved, { type: 'Property', value: { '@type': 'DateTime', '@value': at } });
+  assert.deepEqual(out.name, { type: 'Property', value: 'A' });
+  assert.deepEqual(toKeyValues(out, { multi: new Set(['readings']) }), kv);
+  // Without the time attribute there is no observedAt; the unit stays.
+  const { dateObserved, ...untimed } = kv;
+  assert.deepEqual(toNormalized(untimed, schema).waterLevel, { type: 'Property', value: 3.12, unitCode: 'MTR' });
+});
