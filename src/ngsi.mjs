@@ -259,7 +259,8 @@ export function toNormalized(keyValues, schema, context) {
     if (k === 'id' || k === 'type') { out[k] = v; continue; }
     const prop = Object.hasOwn(props, k) ? props[k] : {};
     const ngsi = prop['x-ngsi'] ?? {};
-    const timeName = typeof ngsi.observedAt === 'string' ? ngsi.observedAt : undefined;
+    // Only another attribute that the schema makes one date-time: convert does not run check's schema rules first.
+    const timeName = typeof ngsi.observedAt === 'string' && ngsi.observedAt !== k && Object.hasOwn(props, ngsi.observedAt) && dateFormats(props[ngsi.observedAt]).join() === 'date-time' ? ngsi.observedAt : undefined;
     const time = timeName !== undefined && Object.hasOwn(keyValues, timeName) && typeof keyValues[timeName] === 'string' ? keyValues[timeName] : undefined;
     const subAttributes = (attr) => ({
       ...attr,

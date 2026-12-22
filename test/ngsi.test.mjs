@@ -279,3 +279,36 @@ test('toNormalized: x-ngsi.observedAt and x-ngsi.unitCode add the sub-attributes
   const { dateObserved, ...untimed } = kv;
   assert.deepEqual(toNormalized(untimed, schema).waterLevel, { type: 'Property', value: 3.12, unitCode: 'MTR' });
 });
+
+test('toNormalized: observedAt on every attribute type, unitCode only on a Property, odd hints and times ignored (#189)', () => {
+  const at = '2026-07-08T09:10:00+09:00';
+  const schema = { properties: {
+    dateObserved: { type: 'string', format: 'date-time' },
+    day: { type: 'string', format: 'date' },
+    note: { type: 'string' },
+    label: { type: 'object', 'x-ngsi': { type: 'LanguageProperty', observedAt: 'dateObserved', unitCode: 'MTR' } },
+    kind: { type: 'string', 'x-ngsi': { type: 'VocabProperty', observedAt: 'dateObserved' } },
+    raw: { type: 'object', 'x-ngsi': { type: 'JsonProperty', observedAt: 'dateObserved' } },
+    station: { type: 'string', 'x-ngsi': { type: 'Relationship', observedAt: 'dateObserved', unitCode: 'MTR' } },
+    self: { type: 'string', format: 'date-time', 'x-ngsi': { type: 'Property', observedAt: 'self' } },
+    byDay: { type: 'number', 'x-ngsi': { type: 'Property', observedAt: 'day' } },
+    byNote: { type: 'number', 'x-ngsi': { type: 'Property', observedAt: 'note' } },
+    proto: { type: 'number', 'x-ngsi': { type: 'Property', observedAt: '__proto__' } },
+    ctor: { type: 'number', 'x-ngsi': { type: 'Property', observedAt: 'constructor' } },
+  } };
+  const out = toNormalized({
+    id: 'urn:ngsi-ld:G:1', type: 'G', dateObserved: at, day: '2026-07-08', note: 'foo',
+    label: { languageMap: { ja: '水位' } }, kind: { vocab: 'high' }, raw: { json: { a: 1 } }, station: 'urn:ngsi-ld:S:1',
+    self: at, byDay: 1, byNote: 2, proto: 3, ctor: 4,
+  }, schema);
+  assert.deepEqual(out.label, { type: 'LanguageProperty', languageMap: { ja: '水位' }, observedAt: at });
+  assert.deepEqual(out.kind, { type: 'VocabProperty', vocab: 'high', observedAt: at });
+  assert.deepEqual(out.raw, { type: 'JsonProperty', json: { a: 1 }, observedAt: at });
+  assert.deepEqual(out.station, { type: 'Relationship', object: 'urn:ngsi-ld:S:1', observedAt: at });
+  // A hint that names its own attribute, a date, free text or no attribute adds nothing (check reports the schema).
+  for (const k of ['self', 'byDay', 'byNote', 'proto', 'ctor']) assert.ok(!Object.hasOwn(out[k], 'observedAt'), k);
+  // A time that is not one string adds nothing.
+  const s2 = { properties: { t: { type: 'string', format: 'date-time' }, v: { type: 'number', 'x-ngsi': { observedAt: 't' } } } };
+  assert.deepEqual(toNormalized({ t: [at], v: 1 }, s2).v, { type: 'Property', value: 1 });
+  assert.deepEqual(toNormalized({ t: 5, v: 1 }, s2).v, { type: 'Property', value: 1 });
+});

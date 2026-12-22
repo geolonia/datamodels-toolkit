@@ -334,7 +334,7 @@ test('x-ngsi.observedAt names a date-time attribute, x-ngsi.unitCode is a unit c
   }), urls), [
     `${S}: a: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "nothing"`,
     `${S}: b: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "b"`,
-    `${S}: c: x-ngsi.observedAt names day, which must be one "type": "string" with "format": "date-time"`,
+    `${S}: c: x-ngsi.observedAt names day, which must be one Property of "type": "string" with "format": "date-time"`,
     `${S}: d: x-ngsi.observedAt must name another attribute of this schema that holds the time, got "id"`,
     `${S}: d: x-ngsi.unitCode must be a UN/CEFACT common code such as "MTR", got "metre"`,
     `${S}: e: x-ngsi.unitCode belongs to a Property, not a Relationship`,
@@ -374,4 +374,19 @@ test('catalog.json lists where a measured value takes its observedAt, and its un
   assert.equal(level.observedAt, 'due');
   assert.equal(level.unitCode, 'MTR');
   assert.ok(!('observedAt' in due) && !('unitCode' in due));
+});
+
+test('a normalized example without the time attribute carries no observedAt, and a time attribute is a Property (#189)', async () => {
+  const urls = catalogUrls(BASE, { iris: 'hash' });
+  const $id = `${BASE}/schema/road/RoadPatrol/v0.1.0.json`;
+  assert.deepEqual(schemaRuleProblems({ name: 'road', version: '0.1.0' }, { type: 'RoadPatrol', kind: 'entity', schema: { $id, properties: {
+    type: { const: 'RoadPatrol' }, due: { type: 'string', format: 'date-time', 'x-ngsi': { type: 'Relationship' } }, level: { 'x-ngsi': { observedAt: 'due' } },
+  } } }, urls), ['road/RoadPatrol/schema.json: level: x-ngsi.observedAt names due, which must be one Property of "type": "string" with "format": "date-time"']);
+  const p = await problemsOf((f) => {
+    const { due: _kvDue, ...kv } = f.kv;
+    const { due: _normDue, ...norm } = f.norm;
+    return { ...f, schema: { ...f.schema, properties: { ...f.schema.properties, route: { ...f.schema.properties.route, 'x-ngsi': { type: 'Property', observedAt: 'due' } } } },
+      kv, norm: { ...norm, route: { ...norm.route, observedAt: '2026-10-12T09:00:00+09:00' } } };
+  });
+  assert.deepEqual(p, [`${N}: attribute "route": observedAt comes from due (x-ngsi.observedAt), which the example does not have`]);
 });

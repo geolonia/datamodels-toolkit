@@ -82,7 +82,8 @@ export function schemaRuleProblems(subject, model, urls) {
   return out;
 }
 
-// A UN/CEFACT common code (Recommendation 20), as NGSI-LD's unitCode takes it: MTR, CEL, KMH.
+// A UN/CEFACT common code (Recommendation 20), as NGSI-LD's unitCode takes it: MTR, CEL, KMH, A97.
+// Recommendation 20 codes are two or three upper-case letters or digits.
 const UNIT_CODE = /^[A-Z0-9]{2,3}$/;
 
 /**
@@ -102,8 +103,8 @@ function subAttributeHintProblems(model, name, prop) {
     const timeProp = typeof timeName === 'string' && timeName !== name ? model.schema.properties?.[timeName] : undefined;
     if (typeof timeName !== 'string' || timeName === name || !Object.hasOwn(model.schema.properties ?? {}, timeName) || ['id', 'type', '@context'].includes(timeName)) {
       out.push(`x-ngsi.observedAt must name another attribute of this schema that holds the time, got ${JSON.stringify(timeName)}`);
-    } else if (timeProp?.type !== 'string' || dateFormats(timeProp).join() !== 'date-time' || timeProp?.['x-ngsi']?.multi) {
-      out.push(`x-ngsi.observedAt names ${timeName}, which must be one "type": "string" with "format": "date-time"`);
+    } else if (timeProp?.type !== 'string' || dateFormats(timeProp).join() !== 'date-time' || timeProp?.['x-ngsi']?.multi || (timeProp?.['x-ngsi']?.type ?? 'Property') !== 'Property') {
+      out.push(`x-ngsi.observedAt names ${timeName}, which must be one Property of "type": "string" with "format": "date-time"`);
     }
   }
   if (hasUnit) {
@@ -116,9 +117,9 @@ function subAttributeHintProblems(model, name, prop) {
 /**
  * The problems of the sub-attributes that a normalized example must carry
  * because of x-ngsi.observedAt and x-ngsi.unitCode: the observedAt of an
- * attribute is the time its observedAt names, when the example has that
- * attribute, and a Property carries the unitCode. These are what
- * toNormalized writes.
+ * attribute is the time its observedAt names when the example has that
+ * attribute, and none when it does not, and a Property carries the
+ * unitCode. These are what toNormalized writes.
  */
 function subAttributeProblems(norm, attrs) {
   const out = [];
@@ -131,6 +132,7 @@ function subAttributeProblems(norm, attrs) {
     for (const inst of [norm[name]].flat()) {
       if (!isObject(inst)) continue;
       if (typeof time === 'string' && inst.observedAt !== time) out.push({ attribute: name, problem: `observedAt must be ${JSON.stringify(time)}, the value of ${ngsi.observedAt} (x-ngsi.observedAt)` });
+      else if (typeof ngsi.observedAt === 'string' && timeAttr === undefined && Object.hasOwn(inst, 'observedAt')) out.push({ attribute: name, problem: `observedAt comes from ${ngsi.observedAt} (x-ngsi.observedAt), which the example does not have` });
       if (typeof ngsi.unitCode === 'string' && inst.type === 'Property' && inst.unitCode !== ngsi.unitCode) out.push({ attribute: name, problem: `unitCode must be ${JSON.stringify(ngsi.unitCode)} (x-ngsi.unitCode)` });
     }
   }
