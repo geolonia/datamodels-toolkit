@@ -312,3 +312,22 @@ test('toNormalized: observedAt on every attribute type, unitCode only on a Prope
   assert.deepEqual(toNormalized({ t: [at], v: 1 }, s2).v, { type: 'Property', value: 1 });
   assert.deepEqual(toNormalized({ t: 5, v: 1 }, s2).v, { type: 'Property', value: 1 });
 });
+
+test('toNormalized and check accept the same time attributes for x-ngsi.observedAt (#189)', async () => {
+  const { observedAtSource } = await import('../src/ngsi.mjs');
+  const at = '2026-07-08T09:10:00+09:00';
+  const times = {
+    ok: { type: 'string', format: 'date-time' },
+    nullable: { type: ['string', 'null'], format: 'date-time' },
+    dateOrTime: { type: 'string', anyOf: [{ format: 'date' }, { format: 'date-time' }] },
+    multi: { type: 'string', format: 'date-time', 'x-ngsi': { multi: true } },
+    rel: { type: 'string', format: 'date-time', 'x-ngsi': { type: 'Relationship' } },
+  };
+  for (const [name, time] of Object.entries(times)) {
+    const properties = { t: time, v: { type: 'number', 'x-ngsi': { observedAt: 't' } } };
+    const written = Object.hasOwn(toNormalized({ t: at, v: 1 }, { properties }).v, 'observedAt');
+    assert.equal(written, observedAtSource(properties, 'v'), name);
+    assert.equal(written, name === 'ok', name);
+  }
+  assert.equal(observedAtSource({ id: { type: 'string', format: 'date-time' }, v: { 'x-ngsi': { observedAt: 'id' } } }, 'v'), false);
+});

@@ -19,7 +19,7 @@ import jsonld from 'jsonld';
 import { readFileSync } from 'node:fs';
 import { attributesOf } from './urls.mjs';
 import { buildVocabulary } from './vocab.mjs';
-import { NGSI_TYPES, toKeyValues, unwrapKeyValues, attributeProblems, unclosedRings, dateFormats } from '../ngsi.mjs';
+import { NGSI_TYPES, toKeyValues, unwrapKeyValues, attributeProblems, unclosedRings, observedAtSource } from '../ngsi.mjs';
 
 export const CORE_CONTEXT_URL = 'https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.8.jsonld';
 const CORE_DOCUMENT = JSON.parse(readFileSync(new URL('./ngsi-ld-core-context-v1.8.jsonld', import.meta.url), 'utf8'));
@@ -100,10 +100,9 @@ function subAttributeHintProblems(model, name, prop) {
   if ((hasTime || hasUnit) && model.kind !== 'entity') return ['x-ngsi.observedAt and x-ngsi.unitCode are for the attributes of an entity, not the members of a value type'];
   if (hasTime) {
     const timeName = ngsi.observedAt;
-    const timeProp = typeof timeName === 'string' && timeName !== name ? model.schema.properties?.[timeName] : undefined;
     if (typeof timeName !== 'string' || timeName === name || !Object.hasOwn(model.schema.properties ?? {}, timeName) || ['id', 'type', '@context'].includes(timeName)) {
       out.push(`x-ngsi.observedAt must name another attribute of this schema that holds the time, got ${JSON.stringify(timeName)}`);
-    } else if (timeProp?.type !== 'string' || dateFormats(timeProp).join() !== 'date-time' || timeProp?.['x-ngsi']?.multi || (timeProp?.['x-ngsi']?.type ?? 'Property') !== 'Property') {
+    } else if (!observedAtSource(model.schema.properties, name)) {
       out.push(`x-ngsi.observedAt names ${timeName}, which must be one Property of "type": "string" with "format": "date-time"`);
     }
   }

@@ -234,6 +234,20 @@ export function unclosedRings(value, options = {}) {
 }
 
 /**
+ * Whether the x-ngsi.observedAt hint of attribute `name` in `properties` (a
+ * schema's properties) names a time it can take: another attribute, not id,
+ * type or @context, that is one Property of "type": "string" with
+ * "format": "date-time". toNormalized and datamodels check use this one rule.
+ */
+export function observedAtSource(properties, name) {
+  const timeName = properties?.[name]?.['x-ngsi']?.observedAt;
+  if (typeof timeName !== 'string' || timeName === name || ['id', 'type', '@context'].includes(timeName) || !Object.hasOwn(properties, timeName)) return false;
+  const time = properties[timeName];
+  const ngsi = time?.['x-ngsi'] ?? {};
+  return time?.type === 'string' && dateFormats(time).join() === 'date-time' && !ngsi.multi && (ngsi.type ?? 'Property') === 'Property';
+}
+
+/**
  * Normalized form of a key-values entity, for a model's JSON Schema: each
  * attribute takes the NGSI-LD type the schema declares (x-ngsi.type),
  * date and date-time Properties become typed Date and DateTime values
@@ -259,8 +273,8 @@ export function toNormalized(keyValues, schema, context) {
     if (k === 'id' || k === 'type') { out[k] = v; continue; }
     const prop = Object.hasOwn(props, k) ? props[k] : {};
     const ngsi = prop['x-ngsi'] ?? {};
-    // Only another attribute that the schema makes one date-time: convert does not run check's schema rules first.
-    const timeName = typeof ngsi.observedAt === 'string' && ngsi.observedAt !== k && Object.hasOwn(props, ngsi.observedAt) && dateFormats(props[ngsi.observedAt]).join() === 'date-time' ? ngsi.observedAt : undefined;
+    // The rule check applies too: convert does not run check's schema rules first.
+    const timeName = observedAtSource(props, k) ? ngsi.observedAt : undefined;
     const time = timeName !== undefined && Object.hasOwn(keyValues, timeName) && typeof keyValues[timeName] === 'string' ? keyValues[timeName] : undefined;
     const subAttributes = (attr) => ({
       ...attr,
