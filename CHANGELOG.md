@@ -6,6 +6,18 @@ Entries for the next release wait in [`changes/`](https://github.com/geolonia/da
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-22
+
+Normalized examples can show when a value was measured and in which unit: `x-ngsi.observedAt` and `x-ngsi.unitCode` (#190, #189, geolonia/datamodels#375 D11). `init` pins the Action v0.4.6.
+
+### Added
+
+- `x-ngsi.observedAt` and `x-ngsi.unitCode` on an attribute: `toNormalized` (and `convert --normalized`) writes the attribute's NGSI-LD `observedAt` from the date-time attribute it names (such as `dateObserved`) and its `unitCode`, so a normalized example can show a measured value with its time and unit (#189). `datamodels check` checks the hints and that the normalized example carries what they ask for, and `catalog.json` lists both. `observedAtSource()` in `@geolonia/datamodels/ngsi` is the one rule for which time attribute a hint may name.
+
+### Changed
+
+- `datamodels init` writes a workflow pinned to the v0.4.6 release of the Action, and a README whose commands run `npx @geolonia/datamodels@0.4.6`. This repository's README shows that workflow and runs `npx @geolonia/datamodels@0.4.7`, whose `init` writes it.
+
 ## [0.4.6] - 2026-12-18
 
 datamodels.jp renamed two disaster models: `EvacuationSite` is now `DesignatedEmergencyEvacuationSite` and `EvacuationShelter` is now `ShelterOperation`; the examples, help and skill follow (#184, geolonia/datamodels#387). `init` pins the Action v0.4.5.
@@ -464,7 +476,8 @@ First release: the CSV converter moved from [geolonia/datamodels](https://github
 - The command line is built on [commander](https://github.com/tj/commander.js) (#9); `--help` also lists the arguments.
 - `--normalized`: dates follow the catalog's rule (geolonia/datamodels#183). An attribute with `format: date` becomes `{"@type": "Date"}`, and one that takes a date or a date-time (Task's `start` and `due`) gets the type that fits the value.
 
-[Unreleased]: https://github.com/geolonia/datamodels-toolkit/compare/v0.4.6...main
+[Unreleased]: https://github.com/geolonia/datamodels-toolkit/compare/v0.4.7...main
+[0.4.7]: https://github.com/geolonia/datamodels-toolkit/compare/v0.4.6...v0.4.7
 [0.4.6]: https://github.com/geolonia/datamodels-toolkit/compare/v0.4.5...v0.4.6
 [0.4.5]: https://github.com/geolonia/datamodels-toolkit/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/geolonia/datamodels-toolkit/compare/v0.4.3...v0.4.4
